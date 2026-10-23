@@ -16,10 +16,11 @@ const scrollTo = (href: string) => {
   document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
 };
 
-const navKey: Record<string, "home" | "about" | "projects" | "services" | "experience" | "contact"> = {
+const navKey: Record<string, "home" | "about" | "projects" | "reels" | "services" | "experience" | "contact"> = {
   "#home": "home",
   "#about": "about",
   "#projects": "projects",
+  "#reels": "reels",
   "#services": "services",
   "#experience": "experience",
   "#contact": "contact",

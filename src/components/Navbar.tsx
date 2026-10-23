@@ -13,6 +13,7 @@ const navKey: Record<string, keyof ReturnType<typeof useApp>["t"]["nav"]> = {
   "#about": "about",
   "#skills": "skills",
   "#projects": "projects",
+  "#reels": "reels",
   "#services": "services",
   "#experience": "experience",
   "#contact": "contact",

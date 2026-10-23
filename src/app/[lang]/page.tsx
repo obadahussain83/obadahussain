@@ -5,6 +5,7 @@ import HeroCircuit from "@/components/ui/HeroCircuit";
 
 const About = dynamic(() => import("@/components/sections/About"));
 const Projects = dynamic(() => import("@/components/sections/Projects"));
+const Reels = dynamic(() => import("@/components/sections/Reels"));
 const Services = dynamic(() => import("@/components/sections/Services"));
 const Experience = dynamic(() => import("@/components/sections/Experience"));
 const Contact = dynamic(() => import("@/components/sections/Contact"));
@@ -26,6 +27,7 @@ export default function Home() {
         <Hero />
         <About />
         <Projects />
+        <Reels />
         <Services />
         <Experience />
         <Contact />

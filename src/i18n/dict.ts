@@ -14,6 +14,7 @@ export const dict = {
       about: "About",
       skills: "Skills",
       projects: "Projects",
+      reels: "Reels",
       services: "Services",
       experience: "Journey",
       contact: "Contact",
@@ -102,6 +103,19 @@ export const dict = {
           description:
             "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Currently a web app, with a mobile app planned.",
         },
+      ],
+    },
+    reels: {
+      eyebrow: "Videos",
+      title: "Reels",
+      description: "Short clips of my work and designs in motion.",
+      play: "Play",
+      mute: "Mute",
+      unmute: "Unmute",
+      items: [
+        { title: "Website Tour" },
+        { title: "Addha: Card Game Scorekeeper" },
+        { title: "Digital Invitations" },
       ],
     },
     services: {
@@ -220,6 +234,7 @@ export const dict = {
       about: "نبذة عني",
       skills: "المهارات",
       projects: "المشاريع",
+      reels: "ريلز",
       services: "الخدمات",
       experience: "رحلتي",
       contact: "تواصل",
@@ -306,6 +321,19 @@ export const dict = {
           description:
             "حاسبة نقاط لألعاب الشدّة، تتبّع الجولات والنقاط والنتائج لحظياً. حالياً موقع ويب، ومخطّط له كتطبيق موبايل قريباً.",
         },
+      ],
+    },
+    reels: {
+      eyebrow: "فيديوهات",
+      title: "ريلز",
+      description: "لقطات قصيرة من أعمالي وتصاميمي بالحركة.",
+      play: "تشغيل",
+      mute: "كتم الصوت",
+      unmute: "تشغيل الصوت",
+      items: [
+        { title: "جولة في الموقع" },
+        { title: "عدّها: حاسبة الشدّة" },
+        { title: "الدعوات الرقمية" },
       ],
     },
     services: {
