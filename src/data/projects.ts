@@ -8,6 +8,8 @@ export interface Project {
   liveUrl: string;
   /** Optional GitHub link. Leave empty string to hide the button. */
   githubUrl: string;
+  /** Optional Google Play listing. Omit to hide the button. */
+  playStoreUrl?: string;
   /** Optional badge: "personal" (your own) or "company" (built with Grids Apps). */
   tag?: "personal" | "company";
 }
@@ -31,7 +33,7 @@ export const projects: Project[] = [
     description:
       "Modern educational platform featuring interactive learning interfaces and AI-assisted experiences.",
     technologies: ["Next.js", "React", "TypeScript"],
-    image: "/projects/dorosak.png",
+    image: "/projects/dorosak-v2.png",
     liveUrl: "https://dorosak.com/en",
     githubUrl: "",
     tag: "company",
@@ -59,11 +61,12 @@ export const projects: Project[] = [
   {
     title: "Addha",
     description:
-      "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Currently a web app, with a mobile app planned.",
+      "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Available on the web and on Google Play.",
     technologies: ["Next.js", "React", "TypeScript"],
-    image: "/projects/addha.png",
+    image: "/projects/addha-v2.png",
     liveUrl: "https://addha.vercel.app/home",
     githubUrl: "",
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.addha.app",
     tag: "personal",
   },
 ];

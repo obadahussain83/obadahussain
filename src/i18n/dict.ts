@@ -101,7 +101,7 @@ export const dict = {
         {
           title: "Addha",
           description:
-            "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Currently a web app, with a mobile app planned.",
+            "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Available on the web and on Google Play.",
         },
       ],
     },
@@ -323,7 +323,7 @@ export const dict = {
         {
           title: "عدّها",
           description:
-            "حاسبة نقاط لألعاب الشدّة، تتبّع الجولات والنقاط والنتائج لحظياً. حالياً موقع ويب، ومخطّط له كتطبيق موبايل قريباً.",
+            "حاسبة نقاط لألعاب الشدّة، تتبّع الجولات والنقاط والنتائج لحظياً. متوفّر كموقع ويب وعلى Google Play.",
         },
       ],
     },

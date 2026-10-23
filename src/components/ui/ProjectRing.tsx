@@ -14,6 +14,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiGithub } from "react-icons/fi";
+import { FaGooglePlay } from "react-icons/fa";
 import type { Project } from "@/data/projects";
 import { useApp } from "@/context/AppProviders";
 
@@ -184,7 +185,19 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
                 bestFacing = facing;
               }
             });
-            if (best >= 0) snapTo(best);
+            if (best < 0) return;
+            if (best !== active) {
+              snapTo(best);
+              return;
+            }
+            // The ring's tilt dips the front card's lower edge behind the
+            // plane too, so its links can miss the hit test: open the one
+            // under the pointer.
+            const link = [...(cardEls.current[best]?.querySelectorAll("a") ?? [])].find((a) => {
+              const r = a.getBoundingClientRect();
+              return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+            });
+            link?.click();
           }}
           onPanStart={() => {
             anim.current?.stop();
@@ -410,6 +423,20 @@ function RingCard({
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-card/10 text-fg/70 transition-colors hover:border-accent/50 hover:text-fg"
             >
               <FiGithub size={16} />
+            </a>
+          )}
+          {project.playStoreUrl && (
+            <a
+              href={project.playStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={isActive ? 0 : -1}
+              draggable={false}
+              aria-label={`${project.title} on Google Play`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-card/10 px-3 text-xs font-semibold text-fg/80 transition-colors hover:border-accent/50 hover:text-fg"
+            >
+              <FaGooglePlay size={14} />
+              Google Play
             </a>
           )}
         </div>
