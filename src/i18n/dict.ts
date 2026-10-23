@@ -112,6 +112,10 @@ export const dict = {
       play: "Play",
       mute: "Mute",
       unmute: "Unmute",
+      close: "Close",
+      prev: "Previous video",
+      next: "Next video",
+      swipe: "Swipe up for the next video",
       items: [
         { title: "Website Tour" },
         { title: "Addha: Card Game Scorekeeper" },
@@ -330,6 +334,10 @@ export const dict = {
       play: "تشغيل",
       mute: "كتم الصوت",
       unmute: "تشغيل الصوت",
+      close: "إغلاق",
+      prev: "الفيديو السابق",
+      next: "الفيديو التالي",
+      swipe: "اسحب لفوق للفيديو التالي",
       items: [
         { title: "جولة في الموقع" },
         { title: "عدّها: حاسبة الشدّة" },
