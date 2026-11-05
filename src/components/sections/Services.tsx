@@ -1,37 +1,70 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import {
   motion,
-  useInView,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { services, type Service } from "@/data/services";
+import { FiArrowUpRight } from "react-icons/fi";
+import { services } from "@/data/services";
 import Reveal from "@/components/ui/Reveal";
-import ServiceVisualFor from "@/components/ui/ServiceVisuals";
+import ProductBuild from "@/components/ui/ProductBuild";
+import { focusProject } from "@/components/ui/ProjectRing";
 import { useApp } from "@/context/AppProviders";
 
 /**
- * Sticky stacking cards: each service pins below the navbar and the next
- * one slides up over it, while the ones underneath shrink back slightly.
+ * A pinned scene: the section sticks under the navbar while one product is
+ * built across the four services, each step tied to scroll. Under
+ * reduce-motion the same scene jumps between finished steps.
  */
 export default function Services() {
   const { t } = useApp();
-  const stackRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: stackRef,
-    offset: ["start start", "end end"],
-  });
+  const reduceMotion = useReducedMotion();
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
   const n = services.length;
 
+  const { scrollYProgress } = useScroll({
+    target: sceneRef,
+    offset: ["start start", "end end"],
+  });
+
+  const stepOf = (p: number) => Math.min(n - 1, Math.floor(p * n));
+  useMotionValueEvent(scrollYProgress, "change", (p) => setActive(stepOf(p)));
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.5 });
+  const stepped = useTransform(scrollYProgress, (p) => (stepOf(p) + 0.8) / n);
+  const progress = reduceMotion ? stepped : smooth;
+
+  // Lands 60% into a step: past its animation, on the part that holds.
+  const goToStep = (i: number) => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const top = scene.getBoundingClientRect().top + window.scrollY;
+    const range = scene.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + range * ((i + 0.6) / n) });
+  };
+
+  const openProof = (e: MouseEvent<HTMLAnchorElement>, title: string) => {
+    e.preventDefault();
+    focusProject(title);
+    document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const service = services[active];
+  const item = t.services.items[active];
+  const Icon = service.icon;
+
   return (
-    <section id="services" className="relative py-24 sm:py-32">
+    <section id="services" className="relative pt-24 sm:pt-32">
       <div className="container-px">
         {/* Heading (start-aligned) */}
-        <Reveal className="mb-12 max-w-2xl text-start sm:mb-16">
+        <Reveal className="mb-10 max-w-2xl text-start sm:mb-12">
           <span className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow">
             {t.services.eyebrow}
           </span>
@@ -42,95 +75,124 @@ export default function Services() {
             {t.services.description}
           </p>
         </Reveal>
+      </div>
 
-        <div ref={stackRef} className="relative">
-          {services.map((service, i) => (
-            <ServiceCard
-              key={service.title}
-              service={service}
-              index={i}
-              total={n}
-              progress={scrollYProgress}
-              title={t.services.items[i]?.title ?? service.title}
-              description={t.services.items[i]?.description ?? service.description}
-            />
-          ))}
+      <div ref={sceneRef} className="relative h-[260vh]">
+        <div
+          className="container-px sticky top-[4.5rem] flex h-[calc(100svh-4.5rem)] flex-col gap-4 pb-4 pt-2 md:grid md:grid-cols-[0.85fr_1.15fr] md:items-center md:gap-12 md:pb-8"
+        >
+          {/* Live build, on top on phones */}
+          <div className="min-h-0 flex-1 md:order-2 md:h-[min(74svh,600px)] md:flex-none">
+            <ProductBuild progress={progress} />
+          </div>
+
+          {/* Steps */}
+          <div className="md:order-1">
+            <ol className="grid grid-cols-4 gap-2 md:grid-cols-1 md:gap-0">
+              {services.map((s, i) => (
+                <Step
+                  key={s.title}
+                  index={i}
+                  total={n}
+                  title={t.services.items[i]?.title ?? s.title}
+                  active={i === active}
+                  progress={scrollYProgress}
+                  onSelect={() => goToStep(i)}
+                />
+              ))}
+            </ol>
+
+            {/* Fixed height so switching steps never moves the pinned layout */}
+            <div className="relative mt-4 h-[12.5rem] md:mt-6 md:h-[11.5rem]">
+                <motion.div
+                  key={active}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
+                >
+                  <h3 className="flex items-center gap-2 text-xl font-bold tracking-tight text-fg md:hidden">
+                    <Icon className="shrink-0 text-accent-glow" size={18} />
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-[1.7] text-muted sm:text-base md:mt-0">
+                    {item.description}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {service.stack.map((tool) => (
+                      <span
+                        key={tool}
+                        className="rounded-full border border-card/10 bg-card/[0.03] px-3 py-1 text-xs font-medium text-fg/80"
+                      >
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                  <a
+                    href="#projects"
+                    onClick={(e) => openProof(e, service.project)}
+                    className="group/proof mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-fg transition-colors hover:text-accent-glow"
+                  >
+                    {t.services.proof}
+                    <FiArrowUpRight className="text-accent-glow transition-transform group-hover/proof:-translate-y-0.5 group-hover/proof:translate-x-0.5 rtl:-scale-x-100" />
+                  </a>
+                </motion.div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-interface ServiceCardProps {
-  service: Service;
+function Step({
+  index,
+  total,
+  title,
+  active,
+  progress,
+  onSelect,
+}: {
   index: number;
   total: number;
-  progress: MotionValue<number>;
   title: string;
-  description: string;
-}
-
-function ServiceCard({ service, index, total, progress, title, description }: ServiceCardProps) {
-  const reduceMotion = useReducedMotion();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(cardRef, { margin: "-10% 0px" });
-  const isLast = index === total - 1;
-
-  // Once the next cards start covering this one, ease it back a little.
-  const scale = useTransform(progress, [index / total, 1], [1, 1 - (total - 1 - index) * 0.045]);
-  const Icon = service.icon;
+  active: boolean;
+  progress: MotionValue<number>;
+  onSelect: () => void;
+}) {
+  const fill = useTransform(progress, [index / total, (index + 1) / total], [0, 1]);
 
   return (
-    <div
-      className={`sticky ${isLast ? "" : "mb-[22vh] sm:mb-[28vh]"}`}
-      style={{ top: `calc(5.5rem + ${index * 14}px)` }}
-    >
-      <motion.article
-        ref={cardRef}
-        style={{ scale: reduceMotion ? 1 : scale }}
-        className="surface group origin-top overflow-hidden rounded-3xl border border-card/10 bg-card/[0.02] shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.8)]"
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-label={title}
+        aria-current={active ? "step" : undefined}
+        className="group/step block w-full py-1.5 text-start md:py-3"
       >
-        {/* Tinted glow in the corner */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl transition-opacity duration-500 group-hover:opacity-40"
-          style={{ background: service.tint }}
-        />
-
-        <div className="relative grid grid-cols-1 gap-6 p-5 sm:p-8 md:grid-cols-[1fr_1.05fr] md:items-center md:gap-10 md:p-10">
-          {/* Live illustration */}
-          <div className="relative h-52 overflow-hidden rounded-2xl border border-card/10 bg-night-900/60 sm:h-60 md:order-2 md:h-72">
-            <ServiceVisualFor kind={service.visual} play={inView && !reduceMotion} />
-          </div>
-
-          {/* Copy */}
-          <div className="relative md:order-1">
-            <div className="flex items-center justify-between">
-              <span
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-card/10 bg-card/[0.03]"
-                style={{ color: service.tint }}
-              >
-                <Icon size={20} />
-              </span>
-              <span className="font-mono text-5xl font-bold leading-none text-transparent [-webkit-text-stroke:1px_rgb(var(--fg)/0.18)] sm:text-6xl">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            </div>
-            <h3 className="mt-5 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{title}</h3>
-            <p className="mt-3 text-[15px] leading-[1.75] text-muted sm:text-base">{description}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {service.stack.map((tool) => (
-                <span
-                  key={tool}
-                  className="rounded-full border border-card/10 bg-card/[0.03] px-3 py-1 text-xs font-medium text-fg/80"
-                >
-                  {tool}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </motion.article>
-    </div>
+        <span className="flex items-baseline gap-3">
+          <span
+            className={`font-mono text-xs font-bold transition-colors duration-300 ${
+              active ? "text-accent-glow" : "text-muted-faint"
+            }`}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span
+            className={`hidden text-xl font-bold tracking-tight transition-colors duration-300 group-hover/step:text-fg md:block lg:text-2xl ${
+              active ? "text-fg" : "text-muted-faint"
+            }`}
+          >
+            {title}
+          </span>
+        </span>
+        <span className="mt-2 block h-0.5 overflow-hidden rounded-full bg-card/10">
+          <motion.span
+            style={{ scaleX: fill }}
+            className="block h-full origin-left rounded-full bg-accent-gradient rtl:origin-right"
+          />
+        </span>
+      </button>
+    </li>
   );
 }

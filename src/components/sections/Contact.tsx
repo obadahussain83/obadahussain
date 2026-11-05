@@ -92,7 +92,7 @@ export default function Contact() {
                     {c.status}
                   </span>
                   <h2 className="mt-5 text-4xl font-bold leading-[1.15] tracking-tight text-fg sm:text-5xl">
-                    <span className="bg-gradient-to-l from-accent-glow via-accent to-accent-violet bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-l from-accent-glow via-accent to-accent-deep bg-clip-text text-transparent">
                       {c.title}
                     </span>
                   </h2>

@@ -25,8 +25,8 @@ const config: Config = {
         // Champagne / gold accent system for a premium feel.
         accent: {
           DEFAULT: "rgb(var(--accent) / <alpha-value>)",
-          blue: "rgb(var(--accent-blue) / <alpha-value>)",
-          violet: "rgb(var(--accent-violet) / <alpha-value>)",
+          soft: "rgb(var(--accent-soft) / <alpha-value>)",
+          deep: "rgb(var(--accent-deep) / <alpha-value>)",
           glow: "rgb(var(--accent-glow) / <alpha-value>)",
         },
         // Semantic text + surface tokens.
@@ -43,15 +43,13 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       backgroundImage: {
-        "grid-pattern":
-          "linear-gradient(to right, rgba(59,130,246,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(59,130,246,0.05) 1px, transparent 1px)",
         "accent-gradient":
-          "linear-gradient(135deg, #3B82F6 0%, #22D3EE 100%)",
+          "linear-gradient(135deg, rgb(var(--accent)) 0%, rgb(var(--accent-soft)) 100%)",
       },
       boxShadow: {
-        glow: "0 0 40px -10px rgba(59,130,246,0.4)",
-        "glow-sm": "0 0 20px -6px rgba(34,211,238,0.35)",
-        "glow-lg": "0 0 90px -20px rgba(59,130,246,0.45)",
+        glow: "0 0 40px -10px rgba(245,158,11,0.4)",
+        "glow-sm": "0 0 20px -6px rgba(252,211,77,0.35)",
+        "glow-lg": "0 0 90px -20px rgba(245,158,11,0.45)",
       },
       keyframes: {
         float: {

@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { FiDownload } from "react-icons/fi";
 import {
   motion,
   useMotionValue,
+  useScroll,
   useSpring,
   useReducedMotion,
 } from "framer-motion";
@@ -14,75 +15,89 @@ interface DownloadCVButtonProps {
   label: string;
 }
 
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
 /**
- * Primary "Download CV" call-to-action.
- *
- * Craft notes (why it pulls the eye without being annoying):
- *  - Magnetic: the button eases toward the cursor via a spring, so it feels
- *    "alive" and invites the click. Decorative only — gated behind a fine
- *    pointer and disabled under reduce-motion.
- *  - A slow ambient glow breathes underneath to draw attention at rest.
- *  - A light sheen sweeps across on hover.
- *  - scale(0.97) on press for instant, responsive feedback.
+ * Primary "Download CV" call-to-action: one solid button, nothing around it.
+ * It lives in a zone that fills the empty space under the stats:
+ *  - Mouse: it follows the cursor anywhere in the zone (clamped to it) and
+ *    springs home when the cursor leaves.
+ *  - Touch: phones have no cursor, so it glides across the zone with scroll.
+ * The motion is decorative: under reduce-motion it stays put.
  */
-export default function DownloadCVButton({
-  href,
-  label,
-}: DownloadCVButtonProps) {
+export default function DownloadCVButton({ href, label }: DownloadCVButtonProps) {
   const reduceMotion = useReducedMotion();
+  const zoneRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLAnchorElement>(null);
 
-  // Raw pointer offset from the button center.
+  // Offset from the badge's home position.
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   // Spring-smoothed so the motion has momentum instead of tracking 1:1.
-  const springX = useSpring(x, { stiffness: 150, damping: 15, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 150, damping: 15, mass: 0.4 });
+  const springX = useSpring(x, { stiffness: 170, damping: 22, mass: 0.5 });
+  const springY = useSpring(y, { stiffness: 170, damping: 22, mass: 0.5 });
 
-  const handleMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const { scrollYProgress } = useScroll({
+    target: zoneRef,
+    offset: ["start end", "end start"],
+  });
+
+  useEffect(() => {
     if (reduceMotion) return;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    const glide = (progress: number) => {
+      const zone = zoneRef.current;
+      const el = ref.current;
+      if (!zone || !el) return;
+      // Offsets from home to each edge of the zone.
+      const toLeft = -el.offsetLeft;
+      const toRight = zone.clientWidth - el.offsetWidth - el.offsetLeft;
+      const rtl = getComputedStyle(zone).direction === "rtl";
+      const [from, to] = rtl ? [toRight, toLeft] : [toLeft, toRight];
+      x.set(from + (to - from) * clamp((progress - 0.2) / 0.5, 0, 1));
+    };
+    glide(scrollYProgress.get());
+    return scrollYProgress.on("change", glide);
+  }, [reduceMotion, scrollYProgress, x]);
+
+  const handleMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    const zone = zoneRef.current;
     const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const relX = e.clientX - (rect.left + rect.width / 2);
-    const relY = e.clientY - (rect.top + rect.height / 2);
-    // Pull ~30% of the distance toward the cursor.
-    x.set(relX * 0.3);
-    y.set(relY * 0.3);
+    if (!zone || !el) return;
+    const rect = zone.getBoundingClientRect();
+    const halfW = el.offsetWidth / 2;
+    const halfH = el.offsetHeight / 2;
+    // offsetLeft/Top ignore the transform, so this measures from home.
+    x.set(clamp(e.clientX - rect.left, halfW, rect.width - halfW) - (el.offsetLeft + halfW));
+    y.set(clamp(e.clientY - rect.top, halfH, rect.height - halfH) - (el.offsetTop + halfH));
   };
 
-  const reset = () => {
+  const reset = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     x.set(0);
     y.set(0);
   };
 
   return (
-    <motion.a
-      ref={ref}
-      href={href}
-      download="Obada Hussein - Full Stack Developer CV.pdf"
-      onMouseMove={handleMove}
-      onMouseLeave={reset}
-      style={reduceMotion ? undefined : { x: springX, y: springY }}
-      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-      className="group relative mt-8 inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-accent-gradient px-7 py-3.5 text-sm font-semibold text-night-900 shadow-glow transition-shadow duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:shadow-glow-lg"
+    <div
+      ref={zoneRef}
+      onPointerMove={handleMove}
+      onPointerLeave={reset}
+      className="relative mt-8 flex items-start lg:-mb-32 lg:flex-1 lg:pb-32"
     >
-      {/* Ambient breathing glow behind the button (attention at rest) */}
-      {!reduceMotion && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1 -z-10 rounded-full bg-accent-gradient opacity-50 blur-lg animate-pulse-glow"
-        />
-      )}
-
-      {/* Sheen that sweeps across on hover */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-full motion-reduce:hidden"
-      />
-
-      <FiDownload className="relative text-base transition-transform duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0.5 motion-reduce:transition-none" />
-      <span className="relative">{label}</span>
-    </motion.a>
+      <motion.a
+        ref={ref}
+        href={href}
+        download="Obada Hussein - Full Stack Developer CV.pdf"
+        style={reduceMotion ? undefined : { x: springX, y: springY }}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+        className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-accent-gradient px-8 py-4 text-base font-semibold text-night-900 shadow-glow transition-shadow duration-200 hover:shadow-glow-lg"
+      >
+        <FiDownload className="text-lg transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
+        {label}
+      </motion.a>
+    </div>
   );
 }

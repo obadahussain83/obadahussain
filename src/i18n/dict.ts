@@ -34,15 +34,14 @@ export const dict = {
       roles: ["Full Stack Developer", "Frontend Engineer", "Backend & APIs", "Mobile Apps"],
     },
     about: {
-      eyebrow: "Get to know me",
-      title: "About Me",
+      eyebrow: "About Me",
+      greeting: "Hi, I'm",
       text:
         "I'm a Full Stack Developer passionate about building modern digital products and creating smooth user experiences. I enjoy transforming ideas into functional, responsive and scalable applications, writing clean, maintainable code that stands the test of time.",
       download: "Download CV",
       stats: [
         { label: "Selected Projects" },
         { label: "Technologies" },
-        { label: "Core Focus", value: "Full Stack" },
       ],
       cards: [
         { label: "Location", value: "Palestine" },
@@ -127,6 +126,7 @@ export const dict = {
       title: "What I Do",
       description:
         "Four core areas where I focus, from architecture to the last pixel.",
+      proof: "See a real example",
       items: [
         {
           title: "Full Stack Development",
@@ -256,15 +256,14 @@ export const dict = {
       roles: ["Full Stack Developer", "Frontend Engineer", "Backend & APIs", "Mobile Apps"],
     },
     about: {
-      eyebrow: "تعرّف عليّ",
-      title: "نبذة عني",
+      eyebrow: "نبذة عني",
+      greeting: "مرحبًا، أنا",
       text:
         "أنا مطوّر Full Stack شغوف ببناء منتجات رقمية حديثة وخلق تجارب مستخدم سلسة. أستمتع بتحويل الأفكار إلى تطبيقات عملية وسريعة الاستجابة وقابلة للتوسّع، بكتابة كود نظيف وقابل للصيانة يصمد أمام الزمن.",
       download: "تحميل السيرة الذاتية",
       stats: [
         { label: "مشاريع مختارة" },
         { label: "تقنية" },
-        { label: "التركيز", value: "Full Stack" },
       ],
       cards: [
         { label: "الموقع", value: "فلسطين" },
@@ -348,6 +347,7 @@ export const dict = {
       eyebrow: "الخبرات",
       title: "ما الذي أقوم به",
       description: "أربعة مجالات أساسية أركّز عليها، من البنية إلى آخر بكسل.",
+      proof: "شاهد مثالًا حقيقيًا",
       items: [
         {
           title: "تطوير Full Stack",

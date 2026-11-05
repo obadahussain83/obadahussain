@@ -6,7 +6,7 @@ type BrandMarkProps = {
 };
 
 const imgClass =
-  "h-full w-full scale-[1.15] object-contain transition-[transform,filter] duration-300 ease-out group-hover:scale-[1.22] group-hover:drop-shadow-[0_0_10px_rgba(56,189,248,0.6)] group-hover/mark:scale-[1.22] group-hover/mark:drop-shadow-[0_0_10px_rgba(56,189,248,0.6)]";
+  "h-full w-full scale-[1.15] object-contain transition-[transform,filter] duration-300 ease-out group-hover:scale-[1.22] group-hover:drop-shadow-[0_0_10px_rgba(245,158,11,0.6)] group-hover/mark:scale-[1.22] group-hover/mark:drop-shadow-[0_0_10px_rgba(245,158,11,0.6)]";
 
 // O·H crystal monogram: a glowing cut for dark and a clear-glass cut for light.
 // Both are rendered and CSS shows the one matching [data-theme], so the right

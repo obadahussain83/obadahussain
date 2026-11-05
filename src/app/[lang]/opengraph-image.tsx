@@ -25,9 +25,9 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "0 90px",
-          backgroundColor: "#05070f",
+          backgroundColor: "#0a0a0b",
           backgroundImage:
-            "radial-gradient(600px circle at 1000px 120px, rgba(139,92,246,0.35), transparent 55%), radial-gradient(500px circle at 120px 560px, rgba(59,130,246,0.28), transparent 55%)",
+            "radial-gradient(600px circle at 1000px 120px, rgba(217,119,6,0.35), transparent 55%), radial-gradient(500px circle at 120px 560px, rgba(245,158,11,0.28), transparent 55%)",
           fontFamily: "sans-serif",
         }}
       >
@@ -47,14 +47,14 @@ export default function Image() {
             fontSize: 56,
             fontWeight: 700,
             color: "transparent",
-            backgroundImage: "linear-gradient(90deg, #3b82f6, #22d3ee)",
+            backgroundImage: "linear-gradient(90deg, #f59e0b, #fcd34d)",
             backgroundClip: "text",
             WebkitBackgroundClip: "text",
           }}
         >
           Full Stack Developer
         </div>
-        <div style={{ marginTop: 24, fontSize: 30, color: "#94a3b8" }}>
+        <div style={{ marginTop: 24, fontSize: 30, color: "#a8a29e" }}>
           Modern, fast and scalable web experiences
         </div>
       </div>

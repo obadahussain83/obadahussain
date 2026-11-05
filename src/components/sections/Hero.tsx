@@ -7,6 +7,7 @@ import { FiArrowRight, FiChevronDown, FiMail } from "react-icons/fi";
 import SocialLinks from "@/components/ui/SocialLinks";
 import Button from "@/components/ui/Button";
 import { usePointerParallax } from "@/components/ui/HeroExtras";
+import PortraitDissolve from "@/components/ui/PortraitDissolve";
 import { useApp } from "@/context/AppProviders";
 
 const scrollTo = (href: string) => {
@@ -36,6 +37,8 @@ export default function Hero() {
   // Scrolling away, the name rises and fades faster than the portrait moves:
   // the depth cue that phones get (they have no pointer parallax).
   const sectionRef = useRef<HTMLElement>(null);
+  const portraitRef = useRef<HTMLImageElement>(null);
+  const portraitBoxRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const lift = reduceMotion ? 0 : 1;
   const nameY = useTransform([sy, scrollYProgress], ([p, s]: number[]) => p * -10 + s * -160 * lift);
@@ -64,9 +67,8 @@ export default function Hero() {
       id="home"
       className="hero-stage relative flex min-h-[100svh] flex-col overflow-hidden pt-20 sm:pt-24"
     >
-      {/* Background: grid + soft light behind the portrait */}
+      {/* Background: soft light behind the portrait */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-grid-pattern bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black,transparent)]" />
         <div className="hero-stage-glow absolute left-1/2 top-[38%] h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" />
       </div>
 
@@ -105,11 +107,13 @@ export default function Hero() {
         ))}
       </motion.h1>
 
-      {/* Cut-out portrait, rising into place in front of the name */}
+      {/* Cut-out portrait in front of the name. PortraitDissolve assembles it
+          from pixels on load and vaporises it on scroll. */}
       <div className="hero-stage-photo-box pointer-events-none absolute bottom-0 z-10">
         <motion.div style={{ x: photoX }} className="h-full w-full">
-          <div className="hero-in-photo relative h-full w-full origin-bottom" style={delay(0.35)}>
+          <div ref={portraitBoxRef} className="hero-photo-pending relative h-full w-full">
             <Image
+              ref={portraitRef}
               src="/profile-cutout.png"
               alt={`${t.hero.firstName} ${t.hero.lastName}`}
               fill
@@ -120,6 +124,7 @@ export default function Hero() {
           </div>
         </motion.div>
       </div>
+      <PortraitDissolve imgRef={portraitRef} photoRef={portraitBoxRef} scroll={scrollYProgress} x={photoX} />
 
       {/* Intro copy + actions, bottom-start corner */}
       <div className="container-px relative z-30 mt-auto pb-20 sm:pb-28">

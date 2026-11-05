@@ -12,9 +12,9 @@ mkdirSync(projectsDir, { recursive: true });
 const defs = `
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6366f1"/>
-      <stop offset="0.5" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#3b82f6"/>
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="0.5" stop-color="#d97706"/>
+      <stop offset="1" stop-color="#f59e0b"/>
     </linearGradient>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
@@ -33,13 +33,13 @@ const esc = (s) =>
 function projectSvg(title, subtitle) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
   ${defs}
-  <rect width="800" height="500" fill="#0a0e1a"/>
+  <rect width="800" height="500" fill="#0a0a0b"/>
   <rect width="800" height="500" fill="url(#grid)"/>
   <circle cx="640" cy="120" r="180" fill="url(#g)" opacity="0.28"/>
-  <circle cx="160" cy="420" r="150" fill="#6366f1" opacity="0.18"/>
+  <circle cx="160" cy="420" r="150" fill="#f59e0b" opacity="0.18"/>
   <g font-family="'Segoe UI', system-ui, sans-serif">
     <text x="60" y="250" fill="#ffffff" font-size="52" font-weight="700">${esc(title)}</text>
-    <text x="62" y="292" fill="#94a3b8" font-size="22" font-weight="400">${esc(subtitle)}</text>
+    <text x="62" y="292" fill="#a8a29e" font-size="22" font-weight="400">${esc(subtitle)}</text>
     <text x="60" y="440" fill="url(#g)" font-size="18" font-family="'JetBrains Mono', monospace">&lt;/&gt; project preview</text>
   </g>
 </svg>`;
@@ -60,12 +60,12 @@ for (const [file, title, subtitle] of projects) {
 // Profile placeholder (portrait)
 const profile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 520" width="440" height="520">
   ${defs}
-  <rect width="440" height="520" fill="#0f1424"/>
+  <rect width="440" height="520" fill="#141416"/>
   <rect width="440" height="520" fill="url(#grid)"/>
   <circle cx="220" cy="180" r="90" fill="url(#g)" opacity="0.9"/>
   <text x="220" y="205" fill="#ffffff" font-size="70" font-weight="700" text-anchor="middle" font-family="system-ui, sans-serif">OH</text>
   <path d="M120 430 q100 -110 200 0 v90 h-200 z" fill="url(#g)" opacity="0.85"/>
-  <text x="220" y="500" fill="#cbd5e1" font-size="18" text-anchor="middle" font-family="'JetBrains Mono', monospace">replace /public/profile</text>
+  <text x="220" y="500" fill="#d6d3d1" font-size="18" text-anchor="middle" font-family="'JetBrains Mono', monospace">replace /public/profile</text>
 </svg>`;
 writeFileSync(join(pub, "profile.svg"), profile);
 
@@ -80,14 +80,14 @@ writeFileSync(join(pub, "favicon.svg"), favicon);
 // OG image
 const og = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
   ${defs}
-  <rect width="1200" height="630" fill="#05070f"/>
+  <rect width="1200" height="630" fill="#0a0a0b"/>
   <rect width="1200" height="630" fill="url(#grid)"/>
   <circle cx="1000" cy="120" r="260" fill="url(#g)" opacity="0.25"/>
-  <circle cx="180" cy="560" r="220" fill="#6366f1" opacity="0.16"/>
+  <circle cx="180" cy="560" r="220" fill="#f59e0b" opacity="0.16"/>
   <g font-family="'Segoe UI', system-ui, sans-serif">
     <text x="90" y="300" fill="#ffffff" font-size="82" font-weight="800">Obada Hussein</text>
     <text x="92" y="380" fill="url(#g)" font-size="54" font-weight="700">Full Stack Developer</text>
-    <text x="92" y="450" fill="#94a3b8" font-size="28">Modern, fast and scalable web experiences</text>
+    <text x="92" y="450" fill="#a8a29e" font-size="28">Modern, fast and scalable web experiences</text>
   </g>
 </svg>`;
 writeFileSync(join(pub, "og-image.svg"), og);

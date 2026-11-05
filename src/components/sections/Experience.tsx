@@ -135,9 +135,9 @@ export default function Experience() {
             >
               <defs>
                 <linearGradient id="journey-trace" x1="0" y1="0" x2="0" y2={geo.h} gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#7c3aed" />
-                  <stop offset="0.5" stopColor="#3b82f6" />
-                  <stop offset="1" stopColor="#22d3ee" />
+                  <stop offset="0" stopColor="#d97706" />
+                  <stop offset="0.5" stopColor="#f59e0b" />
+                  <stop offset="1" stopColor="#fcd34d" />
                 </linearGradient>
               </defs>
               <path d={geo.d} fill="none" stroke="rgb(var(--fg) / 0.1)" strokeWidth="1.5" strokeDasharray="4 6" />
@@ -150,18 +150,18 @@ export default function Experience() {
                 strokeLinecap="round"
                 style={{
                   pathLength: reduceMotion ? 1 : progress,
-                  filter: "drop-shadow(0 0 6px rgb(34 211 238 / 0.55))",
+                  filter: "drop-shadow(0 0 6px rgb(252 211 77 / 0.55))",
                 }}
               />
               {!reduceMotion && (
                 <g>
-                  <motion.circle r="14" cx={headX} cy={headY} fill="rgb(34 211 238 / 0.18)" />
+                  <motion.circle r="14" cx={headX} cy={headY} fill="rgb(252 211 77 / 0.18)" />
                   <motion.circle
                     r="5"
                     cx={headX}
                     cy={headY}
-                    fill="#e0faff"
-                    style={{ filter: "drop-shadow(0 0 8px #22d3ee) drop-shadow(0 0 16px #3b82f6)" }}
+                    fill="#fff7e0"
+                    style={{ filter: "drop-shadow(0 0 8px #fcd34d) drop-shadow(0 0 16px #f59e0b)" }}
                   />
                 </g>
               )}
@@ -289,7 +289,7 @@ export default function Experience() {
                     nodeRefs.current[lastIndex] = el;
                   }}
                   active={lit > lastIndex}
-                  label="+"
+                  label=""
                 />
               </div>
               <div className="col-start-2 row-start-1 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-6 md:flex md:justify-center">
@@ -337,7 +337,7 @@ const JourneyNode = ({ active, label, nodeRef }: JourneyNodeProps) => (
       transition={{ type: "spring", duration: 0.5, bounce: 0.35 }}
       className={`relative flex h-11 w-11 items-center justify-center rounded-full border font-mono text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-500 ${
         active
-          ? "border-accent-glow/70 bg-gradient-to-br from-accent to-accent-glow text-night-900 shadow-[0_0_24px_rgb(34_211_238/0.55)]"
+          ? "border-accent-glow/70 bg-gradient-to-br from-accent to-accent-glow text-night-900 shadow-[0_0_24px_rgb(252_211_77/0.55)]"
           : "border-card/15 bg-night-900 text-muted"
       }`}
     >

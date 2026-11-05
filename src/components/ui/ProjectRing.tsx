@@ -20,8 +20,9 @@ import { useApp } from "@/context/AppProviders";
 
 /**
  * Projects as a slowly spinning 3D ring.
- * - Idles with a constant (linear) drift; pauses on hover, off-screen, and
- *   for a few seconds after any interaction, then resumes.
+ * - Idles with a constant (linear) drift; pauses only with the cursor on a
+ *   front-card link (so it can be clicked), off-screen, and for a moment
+ *   after any interaction, then resumes.
  * - Drag/flick to spin with momentum, then springs to the nearest card.
  * - Clicking a side card (or the arrows / dots) brings it to the front.
  * Only transform + opacity animate, so it stays on the compositor.
@@ -34,9 +35,16 @@ export interface RingItem {
 }
 
 const IDLE_SPEED = 9; // deg per second, a full turn every ~40s
-const RESUME_AFTER = 4000; // ms of no interaction before drifting again
+const RESUME_AFTER = 1000; // ms of no interaction before drifting again
 const DRAG_RATIO = 0.35; // deg per dragged px
 const SNAP = { type: "spring", duration: 0.8, bounce: 0.15 } as const;
+
+const FOCUS_HOLD = 3500; // ms a focused card stays put while the page scrolls to it
+const FOCUS_EVENT = "project:focus";
+
+/** Brings a project to the front of the ring, from anywhere on the page. */
+export const focusProject = (title: string) =>
+  window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: title }));
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
@@ -87,19 +95,35 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
     setActive((prev) => (prev === idx ? prev : idx));
   });
 
-  const hovered = useRef(false);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
   const dragging = useRef(false);
   const lastInteract = useRef(0);
+  const holdUntil = useRef(0);
   const anim = useRef<ReturnType<typeof animate> | null>(null);
 
   const touch = () => {
     lastInteract.current = performance.now();
   };
 
-  useAnimationFrame((time, delta) => {
+  // Checked per frame, not on pointer events: the ring moves under a still
+  // cursor, so a link can arrive at (or leave) the cursor without any event.
+  const pointerOnLink = () => {
+    const p = pointer.current;
+    if (!p) return false;
+    const links = cardEls.current[active]?.querySelectorAll("a") ?? [];
+    return [...links].some((a) => {
+      const r = a.getBoundingClientRect();
+      return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    });
+  };
+
+  useAnimationFrame((_, delta) => {
     if (reduceMotion || n < 2 || !inView) return;
-    if (hovered.current || dragging.current || anim.current) return;
-    if (time - lastInteract.current < RESUME_AFTER) return;
+    if (dragging.current || anim.current || pointerOnLink()) return;
+    // performance.now(), not the callback's time: that one counts from mount, so
+    // it runs behind lastInteract and stretches the pause.
+    const now = performance.now();
+    if (now < holdUntil.current || now - lastInteract.current < RESUME_AFTER) return;
     rot.set(rot.get() - (IDLE_SPEED * delta) / 1000);
   });
 
@@ -108,9 +132,16 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
     touch();
     anim.current = animate(rot, target, {
       ...(reduceMotion ? { duration: 0 } : SNAP),
-      onComplete: () => {
+      // The spring's tail is invisible but lasts seconds; release as soon as
+      // the card has visibly landed, so the resume delay starts from there.
+      onUpdate: (v) => {
+        if (Math.abs(v - target) > 0.05) return;
+        anim.current?.stop();
         anim.current = null;
         touch();
+      },
+      onComplete: () => {
+        anim.current = null;
       },
     });
   };
@@ -121,6 +152,17 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
     const k = Math.round((rot.get() - base) / 360);
     springTo(base + 360 * k);
   };
+
+  useEffect(() => {
+    const onFocus = (e: Event) => {
+      const idx = items.findIndex(({ project }) => project.title === (e as CustomEvent<string>).detail);
+      if (idx < 0) return;
+      holdUntil.current = performance.now() + FOCUS_HOLD;
+      snapTo(idx);
+    };
+    window.addEventListener(FOCUS_EVENT, onFocus);
+    return () => window.removeEventListener(FOCUS_EVENT, onFocus);
+  });
 
   const rotateBy = (cards: number) =>
     springTo(Math.round(rot.get() / step) * step + cards * step);
@@ -142,12 +184,11 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
         }}
         className="relative mx-auto w-full select-none rounded-3xl outline-none [perspective-origin:50%_35%] focus-visible:ring-1 focus-visible:ring-accent/40"
         style={{ height: cardH + 70, perspective }}
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") hovered.current = true;
+        onPointerMove={(e) => {
+          if (e.pointerType === "mouse") pointer.current = { x: e.clientX, y: e.clientY };
         }}
         onPointerLeave={() => {
-          hovered.current = false;
-          touch();
+          pointer.current = null;
         }}
       >
         {/* Soft floor glow under the ring */}
