@@ -15,8 +15,8 @@ export const dict = {
       skills: "Skills",
       projects: "Projects",
       reels: "Reels",
-      services: "Services",
-      experience: "Journey",
+      services: "Ask My AI",
+      experience: "Developer Cube",
       contact: "Contact",
       cta: "Let's Talk",
     },
@@ -162,9 +162,9 @@ export const dict = {
     },
     services: {
       eyebrow: "Expertise",
-      title: "What I Do",
+      title: "Ask My AI",
       description:
-        "Four core areas where I focus, from architecture to the last pixel.",
+        "Get to know my work through an interactive conversation with my portfolio assistant.",
       proof: "See a real example",
       items: [
         {
@@ -280,8 +280,8 @@ export const dict = {
       skills: "المهارات",
       projects: "المشاريع",
       reels: "ريلز",
-      services: "الخدمات",
-      experience: "رحلتي",
+      services: "اسألني",
+      experience: "مكعب المطوّر",
       contact: "تواصل",
       cta: "لنتحدّث",
     },
@@ -425,8 +425,8 @@ export const dict = {
     },
     services: {
       eyebrow: "الخبرات",
-      title: "ما الذي أقوم به",
-      description: "أربعة مجالات أساسية أركّز عليها، من البنية إلى آخر بكسل.",
+      title: "اسأل مساعدي الذكي",
+      description: "تعرّف على خبراتي ومشاريعي ومهاراتي من خلال محادثة تفاعلية مع مساعدي الرقمي.",
       proof: "شاهد مثالًا حقيقيًا",
       items: [
         {

@@ -1,347 +1,110 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "framer-motion";
-import { FiArrowUpRight } from "react-icons/fi";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiBookOpen, FiBox, FiCode, FiBriefcase, FiGrid, FiTrendingUp, FiUser, FiRotateCw, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { journey } from "@/data/experience";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { useApp } from "@/context/AppProviders";
 
-/**
- * "My Journey" as a circuit trace: a glowing path winds through the
- * milestones and draws itself with scroll. A comet rides its tip; each node
- * ignites as the comet reaches it and its card comes into focus.
- */
-
-interface Geometry {
-  w: number;
-  h: number;
-  d: string;
-  nodeYs: number[];
+const faces = [
+  {en:"About",ar:"نبذة عني",icon:FiUser,transform:"rotateY(0deg)",normal:[0,0,1],x:-12,y:-20,code:"01 / IDENTITY"},
+  {en:"Education",ar:"التعليم",icon:FiBookOpen,transform:"rotateY(90deg)",normal:[1,0,0],x:-12,y:-108,code:"02 / FOUNDATION"},
+  {en:"Skills",ar:"المهارات",icon:FiCode,transform:"rotateY(180deg)",normal:[0,0,-1],x:-12,y:-200,code:"03 / TOOLKIT"},
+  {en:"Experience",ar:"الخبرة",icon:FiBriefcase,transform:"rotateY(-90deg)",normal:[-1,0,0],x:-12,y:72,code:"04 / EXPERIENCE"},
+  {en:"Projects",ar:"المشاريع",icon:FiGrid,transform:"rotateX(90deg)",normal:[0,-1,0],x:-73,y:-12,code:"05 / PRODUCTS"},
+  {en:"Future",ar:"المستقبل",icon:FiTrendingUp,transform:"rotateX(-90deg)",normal:[0,1,0],x:73,y:12,code:"06 / NEXT"},
+] as const;
+type Angles={x:number;y:number};
+const rad=(a:number)=>a*Math.PI/180;
+const near=(from:number,to:number)=>from+((((to-from)%360)+540)%360-180);
+function nearestFace(a:Angles){
+  const x=rad(a.x),y=rad(a.y);
+  const v=[-Math.sin(y)*Math.cos(x),Math.sin(x),Math.cos(y)*Math.cos(x)];
+  let index=0,max=-Infinity;
+  faces.forEach((f,i)=>{const d=f.normal.reduce<number>((sum,n,j)=>sum+n*v[j],0);if(d>max){max=d;index=i}});
+  return index;
 }
 
-// Smooth, alternating S-curve through every node centre.
-function buildPath(points: { x: number; y: number }[], amp: number) {
-  if (!points.length) return "";
-  const pts = [{ x: points[0].x, y: 0 }, ...points];
-  let d = `M ${pts[0].x} ${pts[0].y}`;
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    const dy = b.y - a.y;
-    const s = i % 2 === 0 ? 1 : -1;
-    // The first/last stubs stay straight; the runs between nodes swing out.
-    const bend = i === 1 || i === pts.length - 1 ? 0 : amp * s;
-    d += ` C ${a.x + bend} ${a.y + dy * 0.4}, ${b.x + bend} ${b.y - dy * 0.4}, ${b.x} ${b.y}`;
-  }
-  return d;
-}
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-export default function Experience() {
-  const { t } = useApp();
-  const reduceMotion = useReducedMotion();
-  const trackRef = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
-  const nodeRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const [geo, setGeo] = useState<Geometry>({ w: 0, h: 0, d: "", nodeYs: [] });
-  const [lit, setLit] = useState(0);
-
-  // Measure node centres (layout offsets, so transforms don't skew them).
-  const measure = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const box = track.getBoundingClientRect();
-    const points = nodeRefs.current
-      .filter((el): el is HTMLSpanElement => !!el)
-      .map((el) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
-      });
-    const amp = box.width >= 768 ? 70 : 12;
-    setGeo({
-      w: box.width,
-      h: box.height,
-      d: buildPath(points, amp),
-      nodeYs: points.map((p) => p.y),
-    });
-  }, []);
-
-  useIsoLayoutEffect(() => {
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (trackRef.current) ro.observe(trackRef.current);
-    return () => ro.disconnect();
-  }, [measure]);
-
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ["start 70%", "end 55%"],
-  });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.6 });
-
-  // Comet position along the path; nodes it has passed are lit.
-  const headX = useMotionValue(0);
-  const headY = useMotionValue(-50);
-  const place = (p: number) => {
-    const path = pathRef.current;
-    if (!path || !geo.d) return;
-    const pt = path.getPointAtLength(path.getTotalLength() * Math.min(Math.max(p, 0), 1));
-    headX.set(pt.x);
-    headY.set(pt.y);
-    const count = geo.nodeYs.filter((y) => pt.y >= y - 6).length;
-    setLit((prev) => (prev === count ? prev : count));
+export default function Experience(){
+  const {lang,t}=useApp();const ar=lang==="ar";const reduced=useReducedMotion();
+  const [active,setActive]=useState(0);
+  const [angle,setAngle]=useState<Angles>({x:faces[0].x,y:faces[0].y});
+  const [dragging,setDragging]=useState(false);
+  const angleRef=useRef(angle);
+  const drag=useRef<{id:number;x:number;y:number;start:Angles}|null>(null);
+  const face=faces[active];const Icon=face.icon;
+  const details=active===0?{
+    title:ar?"مطوّر Full Stack":"Full Stack Developer",subtitle:ar?"عبادة حسين":"Obada Hussein",description:t.about.text,highlights:["Computer Engineering","Web","Mobile"]
+  }:active<=3?{...t.experience.items[active-1],highlights:journey[active-1].highlights}:active===4?{
+    title:ar?"من الفكرة إلى المنتج":"From idea to product",subtitle:ar?"مشاريع وأنظمة رقمية":"Digital products & platforms",
+    description:ar?"أعمل على منتجات رقمية متنوعة في التعليم والتجارة وإدارة الأعمال، من المنصات التفاعلية إلى أنظمة نقاط البيع ولوحات التحكم.":"I work on digital products across education, commerce and business management, from interactive platforms to point-of-sale systems and dashboards.",
+    highlights:["Dorosak","iBook","EduGames24","Ranaura","Taj Mahal POS"]
+  }:{
+    title:ar?"الفصل القادم":"The next chapter",subtitle:ar?"التطوّر والابتكار المستمر":"Continuous growth & innovation",
+    description:ar?"أطمح إلى بناء منتجات رقمية أكثر تأثيراً، وتوسيع خبرتي وتحويل الأفكار إلى حلول عملية.":"I aim to build more impactful digital products, grow my expertise and turn ideas into practical solutions.",
+    highlights:["Innovation","Product Engineering","Continuous Learning"]
   };
-  useMotionValueEvent(progress, "change", (p) => {
-    if (!reduceMotion) place(p);
-  });
-  useEffect(() => {
-    if (reduceMotion) setLit(journey.length + 1);
-    else place(progress.get());
-  }, [geo, reduceMotion]);
-
-  const lastIndex = journey.length; // the "next chapter" node
-
-  return (
-    <section id="experience" className="relative overflow-hidden py-12 sm:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="animate-ambient absolute left-1/2 top-1/3 -ml-48 h-96 w-96 rounded-full bg-accent/20 blur-[150px]" />
-      </div>
-
-      <div className="container-px">
-        <SectionHeading
-          eyebrow={t.experience.eyebrow}
-          title={t.experience.title}
-          description={t.experience.description}
-        />
-
-        <div ref={trackRef} className="relative mx-auto max-w-5xl">
-          {/* The trace: faint track + scroll-drawn glowing line + comet */}
-          {geo.d && (
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-visible"
-              width={geo.w}
-              height={geo.h}
-              viewBox={`0 0 ${geo.w} ${geo.h}`}
-            >
-              <defs>
-                <linearGradient id="journey-trace" x1="0" y1="0" x2="0" y2={geo.h} gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="rgb(var(--accent-deep))" />
-                  <stop offset="0.5" stopColor="rgb(var(--accent))" />
-                  <stop offset="1" stopColor="rgb(var(--accent-glow))" />
-                </linearGradient>
-              </defs>
-              <path d={geo.d} fill="none" stroke="rgb(var(--fg) / 0.1)" strokeWidth="1.5" strokeDasharray="4 6" />
-              <motion.path
-                ref={pathRef}
-                d={geo.d}
-                fill="none"
-                stroke="url(#journey-trace)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                style={{
-                  pathLength: reduceMotion ? 1 : progress,
-                  filter: "drop-shadow(0 0 6px rgb(var(--accent-glow) / 0.55))",
-                }}
-              />
-              {!reduceMotion && (
-                <g>
-                  <motion.circle r="14" cx={headX} cy={headY} fill="rgb(var(--accent-glow) / 0.18)" />
-                  <motion.circle
-                    r="5"
-                    cx={headX}
-                    cy={headY}
-                    fill="rgb(var(--accent-soft))"
-                    style={{ filter: "drop-shadow(0 0 8px rgb(var(--accent-glow))) drop-shadow(0 0 16px rgb(var(--accent)))" }}
-                  />
-                </g>
-              )}
-            </svg>
-          )}
-
-          <ol className="relative space-y-6 sm:space-y-12 md:space-y-20">
-            {journey.map((entry, i) => {
-              const tr = t.experience.items[i];
-              const period = tr?.period ?? entry.period;
-              const active = lit > i;
-              const cardStart = i % 2 === 0; // desktop: card on the start side
-              const Icon = entry.icon;
-
-              const card = (
-                <motion.div
-                  initial={false}
-                  animate={
-                    active
-                      ? { opacity: 1, x: 0, filter: "blur(0px)" }
-                      : { opacity: 0.28, x: cardStart ? -18 : 18, filter: "blur(3px)" }
-                  }
-                  transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-                  className={`surface group relative overflow-hidden rounded-3xl border bg-card/[0.02] p-6 transition-[border-color,box-shadow] duration-500 sm:p-7 ${
-                    active ? "border-accent/30 shadow-glow-sm" : "border-card/10"
-                  }`}
-                >
-                  {/* Watermark index */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-6 end-3 font-mono text-[7rem] font-bold leading-none text-transparent [-webkit-text-stroke:1px_rgb(var(--fg)/0.06)]"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-
-                  <div className="relative flex items-start justify-between gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/20 to-accent-glow/5 text-accent-glow">
-                      <Icon size={20} />
-                    </span>
-                    {entry.current ? (
-                      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                        </span>
-                        {t.experience.now}
-                      </span>
-                    ) : (
-                      period && (
-                        <span className="rounded-full border border-card/10 px-3 py-1 text-xs font-medium text-muted md:hidden">
-                          {period}
-                        </span>
-                      )
-                    )}
-                  </div>
-
-                  <h3 className="relative mt-5 text-xl font-bold tracking-tight text-fg sm:text-2xl">
-                    {tr?.title ?? entry.title}
-                  </h3>
-                  <p className="relative mt-1 text-sm font-semibold text-accent-glow">
-                    {tr?.subtitle ?? entry.subtitle}
-                  </p>
-                  <p className="relative mt-3 text-[15px] leading-[1.75] text-muted">
-                    {tr?.description ?? entry.description}
-                  </p>
-                  <div className="relative mt-5 flex flex-wrap gap-2">
-                    {entry.highlights.map((h) => (
-                      <span
-                        key={h}
-                        className="rounded-full border border-card/10 bg-card/[0.03] px-3 py-1 text-xs font-medium text-fg/80"
-                      >
-                        {h}
-                      </span>
-                    ))}
-                  </div>
-                </motion.div>
-              );
-
-              // Desktop-only: big outlined chapter label opposite the card.
-              const meta = (
-                <motion.div
-                  initial={false}
-                  animate={{ opacity: active ? 1 : 0.2 }}
-                  transition={{ duration: 0.6 }}
-                  className={`hidden md:block ${cardStart ? "text-start" : "text-end"}`}
-                >
-                  <p className="font-mono text-sm tracking-[0.3em] text-accent-glow" dir="ltr">
-                    {String(i + 1).padStart(2, "0")} / {String(journey.length).padStart(2, "0")}
-                  </p>
-                  <p className="mt-2 bg-gradient-to-b from-fg/45 to-fg/5 bg-clip-text pb-2 text-5xl font-bold leading-tight tracking-tight text-transparent lg:text-6xl">
-                    {period}
-                  </p>
-                </motion.div>
-              );
-
-              return (
-                <li
-                  key={i}
-                  className="relative grid grid-cols-[2.5rem_1fr] items-center gap-4 md:grid-cols-[1fr_7rem_1fr] md:gap-0"
-                >
-                  <div className={`col-start-2 md:row-start-1 ${cardStart ? "md:col-start-1" : "md:col-start-3"}`}>
-                    {card}
-                  </div>
-                  <div className={`hidden md:row-start-1 md:block ${cardStart ? "md:col-start-3" : "md:col-start-1"}`}>
-                    {meta}
-                  </div>
-                  <div className="col-start-1 row-start-1 flex justify-center md:col-start-2">
-                    <JourneyNode
-                      nodeRef={(el) => {
-                        nodeRefs.current[i] = el;
-                      }}
-                      active={active}
-                      label={String(i + 1).padStart(2, "0")}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-
-            {/* Final node: the next chapter */}
-            <li className="relative grid grid-cols-[2.5rem_1fr] items-center gap-4 md:grid-cols-[1fr_7rem_1fr] md:gap-0">
-              <div className="col-start-1 row-start-1 flex justify-center md:col-start-2">
-                <JourneyNode
-                  nodeRef={(el) => {
-                    nodeRefs.current[lastIndex] = el;
-                  }}
-                  active={lit > lastIndex}
-                  label=""
-                />
+  function update(a:Angles){angleRef.current=a;setAngle(a)}
+  function select(i:number){const n=(i+faces.length)%faces.length;setActive(n);const f=faces[n];update({x:near(angleRef.current.x,f.x),y:near(angleRef.current.y,f.y)})}
+  function start(e:PointerEvent<HTMLDivElement>){if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...angleRef.current}};setDragging(true)}
+  function move(e:PointerEvent<HTMLDivElement>){const d=drag.current;if(!d||d.id!==e.pointerId)return;update({x:d.start.x-(e.clientY-d.y)*.55,y:d.start.y+(e.clientX-d.x)*.65})}
+  function end(e:PointerEvent<HTMLDivElement>){if(drag.current?.id!==e.pointerId)return;drag.current=null;setDragging(false);select(nearestFace(angleRef.current))}
+  return <section id="experience" className="relative overflow-hidden py-16 sm:py-28">
+    <div className="container-px">
+      <SectionHeading title={ar?"مكعب المطوّر":"The Developer Cube"} description={ar?"ستة أوجه، وستة جوانب من رحلتي. دوّر المكعب واكتشف ما وراء كل وجه.":"Six faces, six sides of my story. Rotate the cube to discover what each one represents."}/>
+      <div className="overflow-hidden rounded-[30px] border border-card/15 bg-night-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-card/10 px-4 py-3 sm:px-6">
+          <span dir="ltr" className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[.17em] text-muted sm:text-xs"><FiBox className="text-accent-glow"/> INTERACTIVE / 3D CUBE</span>
+          <button type="button" onClick={()=>select(0)} className="inline-flex items-center gap-2 rounded-lg border border-card/15 px-3 py-1.5 text-xs text-muted hover:text-fg"><FiRotateCw/>{ar?"إعادة الضبط":"Reset view"}</button>
+        </div>
+        <div className="grid min-w-0 lg:grid-cols-[1.25fr_1fr]">
+          <div className="relative isolate flex min-w-0 flex-col items-center overflow-hidden bg-night/35 px-3 py-7 sm:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{backgroundImage:"radial-gradient(rgb(var(--fg) / .10) .7px, transparent .7px), radial-gradient(ellipse at center, rgb(var(--accent) / .13), transparent 70%)",backgroundSize:"20px 20px,100% 100%"}}/>
+            <div dir="ltr" role="group" aria-label={ar?"مكعب ثلاثي الأبعاد، اسحب لتدويره أو استخدم الأزرار":"3D cube, drag to rotate or use the buttons"}
+              className={"relative flex h-[320px] w-full touch-pan-y select-none items-center justify-center sm:h-[410px] "+(dragging?"cursor-grabbing":"cursor-grab")}
+              style={{perspective:"1000px",touchAction:"none","--cube":"clamp(145px, 45vw, 218px)"} as CSSProperties}
+              onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+              <div aria-hidden="true" className="pointer-events-none absolute bottom-[7%] h-10 w-[56%] rounded-[100%] bg-accent/15 blur-xl"/>
+              <div aria-hidden="true" className="pointer-events-none absolute bottom-[5%] h-[42px] w-[66%] rounded-[100%] border border-accent/20"/>
+              <div className="relative" style={{width:"var(--cube)",height:"var(--cube)",transformStyle:"preserve-3d",transform:"rotateX("+angle.x+"deg) rotateY("+angle.y+"deg)",transition:dragging||reduced?"none":"transform 650ms cubic-bezier(.2,.8,.2,1)"}}>
+                {faces.map((f,i)=>{const F=f.icon;const selected=active===i;return <div key={f.en} className="absolute inset-0 flex flex-col justify-between overflow-hidden border p-3 sm:p-5" style={{
+                  transform:f.transform+" translateZ(calc(var(--cube) / 2))",backfaceVisibility:"hidden",
+                  borderColor:selected?"rgb(var(--accent-glow) / .8)":"rgb(var(--fg) / .26)",
+                  background:"linear-gradient(145deg,rgb(var(--bg-700)),rgb(var(--bg-800)) 70%,rgb(var(--bg-600)))",
+                  boxShadow:selected?"inset 0 0 26px rgb(var(--accent) / .18)":"inset 0 0 16px rgb(var(--fg) / .04)"
+                }}>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-2 border border-card/10"/>
+                  <span className="relative font-mono text-[8px] font-semibold tracking-widest text-muted sm:text-[10px]">{f.code}</span>
+                  <div className="relative flex flex-col items-center gap-2 text-center"><F className="text-accent-glow" size={34}/><span dir={ar?"rtl":"ltr"} className="text-sm font-bold text-fg sm:text-lg">{ar?f.ar:f.en}</span></div>
+                  <div className="relative flex items-center justify-between"><span className="font-mono text-[9px] text-muted">OBADA / 0{i+1}</span><span className={"h-2 w-2 rounded-full "+(selected?"bg-accent shadow-glow-sm":"bg-card/25")}/></div>
+                </div>})}
               </div>
-              <div className="relative z-10 col-start-2 row-start-1 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-6 md:flex md:justify-center">
-                <a
-                  href="#contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="group inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-5 py-2.5 text-sm font-semibold text-fg transition-[transform,background-color,border-color] duration-200 ease-out hover:border-accent/60 hover:bg-accent/20 active:scale-[0.97]"
-                >
-                  {t.experience.next}
-                  <FiArrowUpRight className="text-accent-glow transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100" />
-                </a>
-              </div>
-            </li>
-          </ol>
+            </div>
+            <p className="text-center text-xs text-muted">{ar?"اسحب المكعب بالماوس أو اللمس لتدويره":"Drag with your mouse or touch to rotate"}</p>
+          </div>
+          <div aria-live="polite" className="flex min-w-0 flex-col justify-center border-t border-card/10 bg-night/60 p-5 sm:p-8 lg:border-s lg:border-t-0">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={active} initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={reduced?undefined:{opacity:0,y:-5}} transition={{duration:reduced?0:.2}}>
+                <div className="flex items-center gap-3"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent-glow"><Icon size={23}/></span><div><p dir="ltr" className="font-mono text-[10px] tracking-widest text-muted">FACE {String(active+1).padStart(2,"0")} / 06</p><p className="mt-1 text-xs font-semibold text-accent-glow">{ar?face.ar:face.en}</p></div></div>
+                <h3 className="mt-5 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{details.title}</h3>
+                <p className="mt-2 text-sm font-semibold text-accent-glow">{details.subtitle}</p>
+                <p className="mt-4 text-sm leading-[1.9] text-muted sm:text-base">{details.description}</p>
+                <div dir="ltr" className="mt-5 flex flex-wrap gap-2">{details.highlights.map(h=><span key={h} className="rounded-lg border border-card/15 bg-card/[.04] px-2.5 py-1.5 font-mono text-[11px] text-fg">{h}</span>)}</div>
+                {active>=4&&<a href={active===4?"#projects":"#contact"} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent-glow hover:underline">{active===4?(ar?"استكشف المشاريع":"Explore projects"):t.experience.next}<FiArrowUpRight className="rtl:-scale-x-100"/></a>}
+              </motion.div>
+            </AnimatePresence>
+            <div className="mt-7 flex items-center justify-between border-t border-card/10 pt-4">
+              <button type="button" onClick={()=>select(active-1)} aria-label={ar?"السابق":"Previous"} className="rounded-xl border border-card/15 p-2.5 text-fg hover:border-accent/50"><FiChevronLeft className="rtl:rotate-180"/></button>
+              <div className="flex gap-1.5">{faces.map((f,i)=><button key={f.en} type="button" onClick={()=>select(i)} aria-label={ar?f.ar:f.en} aria-pressed={active===i} className="flex h-8 w-5 items-center justify-center"><span className={active===i?"h-2 w-4 rounded-full bg-accent":"h-2 w-2 rounded-full bg-card/25"}/></button>)}</div>
+              <button type="button" onClick={()=>select(active+1)} aria-label={ar?"التالي":"Next"} className="rounded-xl border border-card/15 p-2.5 text-fg hover:border-accent/50"><FiChevronRight className="rtl:rotate-180"/></button>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2 border-t border-card/10 p-3 sm:grid-cols-6 sm:p-4">
+          {faces.map((f,i)=>{const F=f.icon;return <button key={f.en} type="button" aria-pressed={active===i} onClick={()=>select(i)} className={"flex min-w-0 flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-accent "+(active===i?"border-accent/50 bg-accent/10 text-fg":"border-card/10 text-muted hover:border-accent/40 hover:text-fg")}><F className="text-accent-glow" size={18}/><span>{ar?f.ar:f.en}</span></button>})}
         </div>
       </div>
-    </section>
-  );
+    </div>
+  </section>
 }
-
-interface JourneyNodeProps {
-  active: boolean;
-  label: string;
-  nodeRef: (el: HTMLSpanElement | null) => void;
-}
-
-const JourneyNode = ({ active, label, nodeRef }: JourneyNodeProps) => (
-  <span ref={nodeRef} className="relative z-10 flex h-11 w-11 items-center justify-center">
-    {/* Ignition ring, plays once when the comet arrives */}
-    {active && (
-      <motion.span
-        aria-hidden="true"
-        initial={{ opacity: 0.7, scale: 0.6 }}
-        animate={{ opacity: 0, scale: 2.2 }}
-        transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
-        className="absolute inset-0 rounded-full border-2 border-accent-glow"
-      />
-    )}
-    <motion.span
-      initial={false}
-      animate={active ? { scale: 1 } : { scale: 0.85 }}
-      transition={{ type: "spring", duration: 0.5, bounce: 0.35 }}
-      className={`relative flex h-11 w-11 items-center justify-center rounded-full border font-mono text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-500 ${
-        active
-          ? "border-accent-glow/70 bg-gradient-to-br from-accent to-accent-glow text-night-900 shadow-[0_0_24px_rgb(var(--accent-glow)/0.55)]"
-          : "border-card/15 bg-night-900 text-muted"
-      }`}
-    >
-      {label}
-    </motion.span>
-  </span>
-);

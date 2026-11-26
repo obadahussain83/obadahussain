@@ -6,7 +6,7 @@ import AppProviders from "@/context/AppProviders";
 import { site } from "@/data/site";
 
 // Theme and palette hydrate before paint; language is determined by the URL.
-const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=localStorage.getItem('palette');e.setAttribute('data-palette',['silver','gold','blue','purple','emerald','lime'].indexOf(p)>=0?p:'silver');}catch(x){}})();`;
+const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=localStorage.getItem('palette');e.setAttribute('data-palette',['silver','gold','blue','purple','emerald','lime'].indexOf(p)>=0?p:'gold');}catch(x){}})();`;
 
 const LANGS = ["ar", "en"] as const;
 type Lang = (typeof LANGS)[number];
@@ -103,7 +103,7 @@ export default function RootLayout({
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
       data-theme="light"
-      data-palette="silver"
+      data-palette="gold"
       suppressHydrationWarning
       className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} ${cairo.variable} ${lalezar.variable} ${arefRuqaa.variable}`}
     >

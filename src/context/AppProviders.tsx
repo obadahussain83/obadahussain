@@ -13,7 +13,7 @@ import { dict, type Lang } from "@/i18n/dict";
 type Theme = "dark" | "light";
 export const PALETTES = ["silver", "gold", "blue", "purple", "emerald", "lime"] as const;
 export type Palette = (typeof PALETTES)[number];
-export const DEFAULT_PALETTE: Palette = "silver";
+export const DEFAULT_PALETTE: Palette = "gold";
 
 interface AppContextValue {
   lang: Lang;
