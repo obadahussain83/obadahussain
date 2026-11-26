@@ -22,7 +22,7 @@ export const services: Service[] = [
       "End-to-end web applications across frontend, backend, databases and deployment.",
     icon: FiLayers,
     stack: ["Next.js", "Node.js", "MySQL", "Docker"],
-    project: "Al-Hawkama Governance Platform",
+    project: "GSSP – Ministry of Social Development",
   },
   {
     title: "Frontend Engineering",
@@ -46,6 +46,6 @@ export const services: Service[] = [
       "Data-rich dashboards and polished product experiences, shipped to production.",
     icon: FiGrid,
     stack: ["Charts", "Realtime", "Role-based access", "Analytics"],
-    project: "Al-Hawkama Governance Platform",
+    project: "GSSP – Ministry of Social Development",
   },
 ];

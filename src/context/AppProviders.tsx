@@ -11,10 +11,15 @@ import {
 import { dict, type Lang } from "@/i18n/dict";
 
 type Theme = "dark" | "light";
+export const PALETTES = ["silver", "gold", "blue", "purple", "emerald", "lime"] as const;
+export type Palette = (typeof PALETTES)[number];
+export const DEFAULT_PALETTE: Palette = "silver";
 
 interface AppContextValue {
   lang: Lang;
   theme: Theme;
+  palette: Palette;
+  setPalette: (palette: Palette) => void;
   toggleLang: () => void;
   toggleTheme: () => void;
   t: (typeof dict)["en"];
@@ -37,15 +42,18 @@ export default function AppProviders({
   initialLang: Lang;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
+  const [palette, updatePalette] = useState<Palette>(DEFAULT_PALETTE);
 
   // Hydrate from the values the inline script already applied to <html>.
   useEffect(() => {
     const el = document.documentElement;
     const savedLang = (el.getAttribute("lang") as Lang) || "ar";
-    const savedTheme = (el.getAttribute("data-theme") as Theme) || "dark";
+    const savedTheme = el.getAttribute("data-theme") === "dark" ? "dark" : "light";
     setLang(savedLang);
     setTheme(savedTheme);
+    const savedPalette = el.getAttribute("data-palette") as Palette;
+    if (PALETTES.includes(savedPalette)) updatePalette(savedPalette);
   }, []);
 
   const toggleLang = useCallback(() => {
@@ -72,15 +80,24 @@ export default function AppProviders({
     });
   }, [lang]);
 
+  const setPalette = useCallback((next: Palette) => {
+    if (!PALETTES.includes(next)) return;
+    document.documentElement.setAttribute("data-palette", next);
+    try { localStorage.setItem("palette", next); } catch {}
+    updatePalette(next);
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       lang,
       theme,
+      palette,
+      setPalette,
       toggleLang,
       toggleTheme,
       t: dict[lang] as (typeof dict)["en"],
     }),
-    [lang, theme, toggleLang, toggleTheme]
+    [lang, theme, palette, setPalette, toggleLang, toggleTheme]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

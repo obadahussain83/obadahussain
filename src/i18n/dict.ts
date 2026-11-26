@@ -78,11 +78,6 @@ export const dict = {
       filters: { all: "All", company: "Company", personal: "Personal" },
       items: [
         {
-          title: "Al-Hawkama Governance Platform",
-          description:
-            "Government governance platform for the Palestinian Ministry of Social Development, managing institutional workflows, oversight and reporting through a secure, role-based web system.",
-        },
-        {
           title: "Dorosak",
           description:
             "Modern educational platform featuring interactive learning interfaces and AI-assisted experiences.",
@@ -101,6 +96,50 @@ export const dict = {
           title: "Addha",
           description:
             "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Available on the web and on Google Play.",
+        },
+        {
+          title: "iBook – Interactive Books",
+          description: "An educational platform for interactive books, curricula and digital activities.",
+        },
+        {
+          title: "iBook Games",
+          description: "Browser-based interactive educational games.",
+        },
+        {
+          title: "EduGames24",
+          description: "Educational games and activities for different grade levels.",
+        },
+        {
+          title: "iBook – Books Portal",
+          description: "A sign-in portal for educational book services.",
+        },
+        {
+          title: "Ranaura POS",
+          description: "A point-of-sale system for sales, products and commercial operations.",
+        },
+        {
+          title: "Ranaura Shop",
+          description: "A platform for creating and managing online stores and orders.",
+        },
+        {
+          title: "Ranaura Menu",
+          description: "A digital food menu service for restaurants.",
+        },
+        {
+          title: "Ranaura CRM",
+          description: "A system for managing customers, orders and workflows.",
+        },
+        {
+          title: "Ranaura Hub",
+          description: "A dashboard for customer communication channels and support messages.",
+        },
+        {
+          title: "Taj Mahal POS",
+          description: "A system for sales, inventory and point-of-sale operations.",
+        },
+        {
+          title: "GSSP – Ministry of Social Development",
+          description: "An online portal associated with the Palestinian Ministry of Social Development’s programs.",
         },
       ],
     },
@@ -204,6 +243,8 @@ export const dict = {
         typeLabel: "What are you building?",
         types: ["Website", "Web app", "Dashboard", "Mobile app", "Other"],
         via: "Opens WhatsApp with your message ready to send.",
+        next: "Next",
+        back: "Back",
         typeLine: "Project",
         name: "Your name",
         email: "Your email",
@@ -300,11 +341,6 @@ export const dict = {
       filters: { all: "الكل", company: "شركة", personal: "شخصي" },
       items: [
         {
-          title: "منصّة الحوكمة",
-          description:
-            "منصّة حوكمة حكومية لوزارة التنمية الاجتماعية الفلسطينية، إدارة سير العمل المؤسسي والرقابة والتقارير عبر نظام ويب آمن قائم على الصلاحيات.",
-        },
-        {
           title: "Dorosak",
           description:
             "منصّة تعليمية حديثة تتميّز بواجهات تعلّم تفاعلية وتجارب مدعومة بالذكاء الاصطناعي.",
@@ -323,6 +359,50 @@ export const dict = {
           title: "عدّها",
           description:
             "حاسبة نقاط لألعاب الشدّة، تتبّع الجولات والنقاط والنتائج لحظياً. متوفّر كموقع ويب وعلى Google Play.",
+        },
+        {
+          title: "iBook – الكتب التفاعلية",
+          description: "منصة تعليمية للكتب والمناهج التفاعلية والأنشطة الرقمية.",
+        },
+        {
+          title: "iBook Games",
+          description: "موقع لتشغيل الألعاب التعليمية التفاعلية عبر المتصفح.",
+        },
+        {
+          title: "EduGames24",
+          description: "منصة تضم ألعاباً وأنشطة تعليمية لمختلف الفئات الدراسية.",
+        },
+        {
+          title: "iBook – بوابة الكتب",
+          description: "بوابة تسجيل الدخول إلى خدمات الكتب التعليمية.",
+        },
+        {
+          title: "Ranaura POS",
+          description: "نظام نقاط بيع لإدارة المبيعات والمنتجات والعمليات التجارية.",
+        },
+        {
+          title: "Ranaura Shop",
+          description: "منصة لإنشاء وإدارة المتاجر الإلكترونية والطلبات.",
+        },
+        {
+          title: "Ranaura Menu",
+          description: "خدمة لعرض قوائم الطعام الرقمية للمطاعم.",
+        },
+        {
+          title: "Ranaura CRM",
+          description: "نظام لإدارة العملاء والطلبات وسير العمل.",
+        },
+        {
+          title: "Ranaura Hub",
+          description: "لوحة لإدارة قنوات التواصل مع العملاء ورسائل الدعم.",
+        },
+        {
+          title: "Taj Mahal POS",
+          description: "نظام لإدارة المبيعات والمخزون وعمليات نقاط البيع.",
+        },
+        {
+          title: "GSSP – وزارة التنمية الاجتماعية",
+          description: "بوابة إلكترونية مرتبطة ببرامج وزارة التنمية الاجتماعية الفلسطينية.",
         },
       ],
     },
@@ -424,6 +504,8 @@ export const dict = {
         typeLabel: "ما الذي تريد بناءه؟",
         types: ["موقع", "تطبيق ويب", "لوحة تحكم", "تطبيق موبايل", "أخرى"],
         via: "سيفتح واتساب ورسالتك جاهزة للإرسال.",
+        next: "التالي",
+        back: "رجوع",
         typeLine: "نوع المشروع",
         name: "اسمك",
         email: "بريدك الإلكتروني",

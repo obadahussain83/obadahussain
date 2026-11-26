@@ -47,9 +47,9 @@ const config: Config = {
           "linear-gradient(135deg, rgb(var(--accent)) 0%, rgb(var(--accent-soft)) 100%)",
       },
       boxShadow: {
-        glow: "0 0 40px -10px rgba(245,158,11,0.4)",
-        "glow-sm": "0 0 20px -6px rgba(252,211,77,0.35)",
-        "glow-lg": "0 0 90px -20px rgba(245,158,11,0.45)",
+        glow: "0 0 40px -10px rgb(var(--accent) / 0.4)",
+        "glow-sm": "0 0 20px -6px rgb(var(--accent-glow) / 0.35)",
+        "glow-lg": "0 0 90px -20px rgb(var(--accent) / 0.45)",
       },
       keyframes: {
         float: {

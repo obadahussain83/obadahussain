@@ -68,7 +68,7 @@ export default function Reveal({
       variants={variants}
       initial={false}
       whileInView="visible"
-      viewport={{ once: true, margin: "-80px" }}
+      viewport={{ once: true, margin: "-24px" }}
     >
       {children}
     </motion.div>

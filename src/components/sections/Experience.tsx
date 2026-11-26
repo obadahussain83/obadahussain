@@ -111,7 +111,7 @@ export default function Experience() {
   const lastIndex = journey.length; // the "next chapter" node
 
   return (
-    <section id="experience" className="relative overflow-hidden py-24 sm:py-32">
+    <section id="experience" className="relative overflow-hidden py-12 sm:py-32">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="animate-ambient absolute left-1/2 top-1/3 -ml-48 h-96 w-96 rounded-full bg-accent/20 blur-[150px]" />
       </div>
@@ -135,9 +135,9 @@ export default function Experience() {
             >
               <defs>
                 <linearGradient id="journey-trace" x1="0" y1="0" x2="0" y2={geo.h} gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#d97706" />
-                  <stop offset="0.5" stopColor="#f59e0b" />
-                  <stop offset="1" stopColor="#fcd34d" />
+                  <stop offset="0" stopColor="rgb(var(--accent-deep))" />
+                  <stop offset="0.5" stopColor="rgb(var(--accent))" />
+                  <stop offset="1" stopColor="rgb(var(--accent-glow))" />
                 </linearGradient>
               </defs>
               <path d={geo.d} fill="none" stroke="rgb(var(--fg) / 0.1)" strokeWidth="1.5" strokeDasharray="4 6" />
@@ -150,25 +150,25 @@ export default function Experience() {
                 strokeLinecap="round"
                 style={{
                   pathLength: reduceMotion ? 1 : progress,
-                  filter: "drop-shadow(0 0 6px rgb(252 211 77 / 0.55))",
+                  filter: "drop-shadow(0 0 6px rgb(var(--accent-glow) / 0.55))",
                 }}
               />
               {!reduceMotion && (
                 <g>
-                  <motion.circle r="14" cx={headX} cy={headY} fill="rgb(252 211 77 / 0.18)" />
+                  <motion.circle r="14" cx={headX} cy={headY} fill="rgb(var(--accent-glow) / 0.18)" />
                   <motion.circle
                     r="5"
                     cx={headX}
                     cy={headY}
-                    fill="#fff7e0"
-                    style={{ filter: "drop-shadow(0 0 8px #fcd34d) drop-shadow(0 0 16px #f59e0b)" }}
+                    fill="rgb(var(--accent-soft))"
+                    style={{ filter: "drop-shadow(0 0 8px rgb(var(--accent-glow))) drop-shadow(0 0 16px rgb(var(--accent)))" }}
                   />
                 </g>
               )}
             </svg>
           )}
 
-          <ol className="relative space-y-12 md:space-y-20">
+          <ol className="relative space-y-6 sm:space-y-12 md:space-y-20">
             {journey.map((entry, i) => {
               const tr = t.experience.items[i];
               const period = tr?.period ?? entry.period;
@@ -337,7 +337,7 @@ const JourneyNode = ({ active, label, nodeRef }: JourneyNodeProps) => (
       transition={{ type: "spring", duration: 0.5, bounce: 0.35 }}
       className={`relative flex h-11 w-11 items-center justify-center rounded-full border font-mono text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-500 ${
         active
-          ? "border-accent-glow/70 bg-gradient-to-br from-accent to-accent-glow text-night-900 shadow-[0_0_24px_rgb(252_211_77/0.55)]"
+          ? "border-accent-glow/70 bg-gradient-to-br from-accent to-accent-glow text-night-900 shadow-[0_0_24px_rgb(var(--accent-glow)/0.55)]"
           : "border-card/15 bg-night-900 text-muted"
       }`}
     >

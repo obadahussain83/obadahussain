@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import { usePointerParallax } from "@/components/ui/HeroExtras";
 import PortraitDissolve from "@/components/ui/PortraitDissolve";
 import { useApp } from "@/context/AppProviders";
+import PaletteStrip from "@/components/ui/PaletteStrip";
 
 const scrollTo = (href: string) => {
   const el = document.querySelector(href);
@@ -67,6 +68,10 @@ export default function Hero() {
       id="home"
       className="hero-stage relative flex min-h-[100svh] flex-col overflow-hidden pt-20 sm:pt-24"
     >
+      <div className="absolute inset-x-0 top-[4.5rem] z-40 flex justify-center px-4 sm:top-[5.25rem]">
+        <PaletteStrip />
+      </div>
+
       {/* Background: soft light behind the portrait */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="hero-stage-glow absolute left-1/2 top-[38%] h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" />

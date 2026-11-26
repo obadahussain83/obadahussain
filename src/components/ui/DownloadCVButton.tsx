@@ -85,7 +85,7 @@ export default function DownloadCVButton({ href, label }: DownloadCVButtonProps)
       ref={zoneRef}
       onPointerMove={handleMove}
       onPointerLeave={reset}
-      className="relative mt-8 flex items-start lg:-mb-32 lg:flex-1 lg:pb-32"
+      className="relative mt-5 flex items-start sm:mt-8 lg:-mb-32 lg:flex-1 lg:pb-32"
     >
       <motion.a
         ref={ref}

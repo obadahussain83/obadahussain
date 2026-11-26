@@ -47,6 +47,174 @@
   --pool-2: rgba(245, 158, 11, 0.06);
 }
 
+/* Visitor-selected palettes; independent of light/dark mode. */
+html[data-palette="silver"][data-theme="dark"] {
+  --bg: 12 12 14;
+  --bg-800: 24 25 29;
+  --bg-700: 34 35 40;
+  --bg-600: 45 46 53;
+  --fg: 250 250 252;
+  --muted: 172 176 185;
+  --faint: 130 136 147;
+  --accent: 168 177 190;
+  --accent-soft: 231 235 242;
+  --accent-deep: 118 129 145;
+  --accent-glow: 210 219 232;
+  --card: 255 255 255;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="silver"][data-theme="light"] {
+  --bg: 248 249 251;
+  --bg-800: 240 242 246;
+  --bg-700: 255 255 255;
+  --bg-600: 232 235 241;
+  --fg: 24 28 35;
+  --muted: 75 85 99;
+  --faint: 105 115 130;
+  --accent: 71 85 105;
+  --accent-soft: 100 116 139;
+  --accent-deep: 51 65 85;
+  --accent-glow: 71 85 105;
+  --card: 24 28 35;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="blue"][data-theme="dark"] {
+  --bg: 8 14 26;
+  --bg-800: 15 25 43;
+  --bg-700: 21 34 56;
+  --bg-600: 30 46 70;
+  --fg: 240 249 255;
+  --muted: 157 177 198;
+  --faint: 112 139 164;
+  --accent: 56 189 248;
+  --accent-soft: 125 211 252;
+  --accent-deep: 14 116 170;
+  --accent-glow: 125 211 252;
+  --card: 255 255 255;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="blue"][data-theme="light"] {
+  --bg: 245 250 255;
+  --bg-800: 232 243 252;
+  --bg-700: 255 255 255;
+  --bg-600: 221 236 249;
+  --fg: 15 34 53;
+  --muted: 61 83 106;
+  --faint: 91 113 136;
+  --accent: 3 105 161;
+  --accent-soft: 2 132 199;
+  --accent-deep: 7 89 133;
+  --accent-glow: 3 105 161;
+  --card: 15 34 53;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="purple"][data-theme="dark"] {
+  --bg: 13 9 22;
+  --bg-800: 25 18 39;
+  --bg-700: 33 22 50;
+  --bg-600: 45 32 66;
+  --fg: 250 247 255;
+  --muted: 181 166 198;
+  --faint: 138 121 159;
+  --accent: 139 92 246;
+  --accent-soft: 196 181 253;
+  --accent-deep: 109 40 217;
+  --accent-glow: 196 181 253;
+  --card: 255 255 255;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="purple"][data-theme="light"] {
+  --bg: 250 247 255;
+  --bg-800: 242 235 252;
+  --bg-700: 255 255 255;
+  --bg-600: 234 225 248;
+  --fg: 38 25 55;
+  --muted: 87 68 112;
+  --faint: 117 98 144;
+  --accent: 109 40 217;
+  --accent-soft: 124 58 237;
+  --accent-deep: 91 33 182;
+  --accent-glow: 109 40 217;
+  --card: 38 25 55;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="emerald"][data-theme="dark"] {
+  --bg: 7 19 16;
+  --bg-800: 15 32 26;
+  --bg-700: 18 40 32;
+  --bg-600: 28 53 43;
+  --fg: 240 253 249;
+  --muted: 157 184 174;
+  --faint: 110 145 131;
+  --accent: 16 185 129;
+  --accent-soft: 110 231 183;
+  --accent-deep: 4 120 87;
+  --accent-glow: 110 231 183;
+  --card: 255 255 255;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="emerald"][data-theme="light"] {
+  --bg: 244 252 248;
+  --bg-800: 232 247 239;
+  --bg-700: 255 255 255;
+  --bg-600: 222 241 230;
+  --fg: 16 43 32;
+  --muted: 56 92 75;
+  --faint: 84 120 101;
+  --accent: 4 120 87;
+  --accent-soft: 5 150 105;
+  --accent-deep: 6 95 70;
+  --accent-glow: 4 120 87;
+  --card: 16 43 32;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="lime"][data-theme="dark"] {
+  --bg: 16 17 12;
+  --bg-800: 28 32 21;
+  --bg-700: 37 41 26;
+  --bg-600: 48 54 35;
+  --fg: 250 252 243;
+  --muted: 179 189 158;
+  --faint: 130 143 107;
+  --accent: 197 248 42;
+  --accent-soft: 217 249 157;
+  --accent-deep: 101 163 13;
+  --accent-glow: 217 249 157;
+  --card: 255 255 255;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="lime"][data-theme="light"] {
+  --bg: 249 252 240;
+  --bg-800: 240 247 224;
+  --bg-700: 255 255 255;
+  --bg-600: 231 240 210;
+  --fg: 32 43 15;
+  --muted: 74 91 41;
+  --faint: 100 120 66;
+  --accent: 63 98 18;
+  --accent-soft: 77 124 15;
+  --accent-deep: 54 83 20;
+  --accent-glow: 63 98 18;
+  --card: 32 43 15;
+  --pool-1: rgb(var(--accent) / 0.09);
+  --pool-2: rgb(var(--accent-soft) / 0.05);
+}
+html[data-palette="silver"] { --brand-filter: grayscale(1); }
+html[data-palette="blue"] { --brand-filter: hue-rotate(155deg) saturate(1.2); }
+html[data-palette="purple"] { --brand-filter: hue-rotate(225deg) saturate(1.1); }
+html[data-palette="emerald"] { --brand-filter: hue-rotate(95deg); }
+html[data-palette="lime"] { --brand-filter: hue-rotate(35deg); }
+.brand-mark-dark, .brand-mark-light { filter: var(--brand-filter, none); }
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -117,7 +285,7 @@ h3,
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.35);
+  background: rgb(var(--accent) / 0.35);
   color: #fff;
 }
 
@@ -129,7 +297,7 @@ h3,
   background: rgb(var(--bg));
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #f59e0b, #fcd34d);
+  background: linear-gradient(180deg, rgb(var(--accent)), rgb(var(--accent-soft)));
   border-radius: 9999px;
 }
 
@@ -224,37 +392,219 @@ h3,
 }
 
 
-/* ───── Contact portal ───── */
-/* Rotating light around the border. @property lets the angle animate;
+/* ───── Contact ───── */
+/* A black stage in both themes: tokens are pinned here so the finale never flips. */
+.contact-stage {
+  --bg: 10 10 11;
+  --bg-800: 20 20 22;
+  --bg-700: 27 27 30;
+  --bg-600: 36 36 40;
+  --fg: 250 250 249;
+  --muted: 168 162 158;
+  --faint: 120 113 108;
+  --card: 255 255 255;
+  --accent: 201 151 58;
+  --accent-soft: 232 200 119;
+  --accent-deep: 154 116 40;
+  --accent-glow: 232 200 119;
+  /* Metallic gold, not flat amber */
+  --foil: linear-gradient(105deg, #9a7428 0%, #e8c877 30%, #fff3cf 50%, #e0b457 68%, #9a7428 100%);
+  background-color: #0a0a0b;
+  color: rgb(var(--fg));
+}
+/* Static gold behind the shader: what shows if WebGL is unavailable */
+.contact-molten {
+  background: var(--foil);
+}
+.contact-title {
+  font-size: clamp(2.75rem, 8.5vw, 7rem);
+  line-height: 1.05;
+}
+[dir="rtl"] .contact-title {
+  font-family: var(--font-ruqaa), var(--font-arabic), system-ui, sans-serif;
+  line-height: 1.3;
+  font-size: clamp(3.5rem, 10vw, 7.5rem);
+}
+.contact-dial-inner { transform-origin: center; animation: contact-seal-spin 60s linear infinite reverse; }
+.contact-hint { animation: contact-hint 2.2s ease-in-out infinite; }
+@keyframes contact-hint { 50% { transform: translateY(7px); } }
+.contact-ring-of-light {
+  border: 2px solid #fff3cf;
+  box-shadow: 0 0 60px 12px rgb(232 200 119 / 0.6), inset 0 0 60px 12px rgb(232 200 119 / 0.45);
+}
+/* Mostly opaque: the molten gold only glows through at the edges of the eye */
+.contact-panel {
+  background:
+    radial-gradient(480px circle at var(--gx, 30%) var(--gy, 10%), rgb(232 200 119 / 0.09), transparent 70%),
+    rgb(10 9 7 / 0.86);
+}
+
+.contact-foil {
+  background-image: var(--foil);
+  background-size: 200% 100%;
+  background-position: 50% 0;
+}
+.contact-foil-text {
+  background-image: var(--foil);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: contact-sheen 7s ease-in-out infinite alternate;
+}
+@keyframes contact-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+.contact-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid rgb(var(--card) / 0.1);
+}
+.contact-ring {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--accent) / 0.35);
+  color: rgb(var(--accent-glow));
+  transition: color 0.3s, border-color 0.3s, background-color 0.3s;
+}
+.group:hover > .contact-ring,
+.group:hover > a > .contact-ring {
+  color: #0a0a0b;
+  border-color: transparent;
+  background-color: #e8c877;
+}
+.contact-value {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: color 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .contact-value {
+  color: rgb(var(--accent-glow));
+  transform: translateX(4px);
+}
+[dir="rtl"] .group:hover .contact-value {
+  transform: translateX(-4px);
+}
+@media (min-width: 640px) {
+  .contact-value { font-size: 1.25rem; }
+}
+
+/* Rotating foil edge around the form. @property lets the angle animate;
    browsers without it simply show a static gradient border. */
 @property --portal-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
-.contact-portal {
-  background:
-    conic-gradient(from var(--portal-angle),
-      rgb(var(--fg) / 0.08) 0deg,
-      rgb(252 211 77 / 0.9) 40deg,
-      rgb(245 158 11 / 0.6) 80deg,
-      rgb(var(--fg) / 0.08) 130deg,
-      rgb(var(--fg) / 0.08) 220deg,
-      rgb(217 119 6 / 0.75) 270deg,
-      rgb(var(--fg) / 0.08) 320deg);
-  animation: portal-spin 9s linear infinite;
-  box-shadow: 0 40px 90px -40px rgb(245 158 11 / 0.35);
+.contact-frame {
+  background: conic-gradient(from var(--portal-angle),
+    rgb(232 200 119 / 0.12) 0deg,
+    #fff3cf 45deg,
+    #c9973a 95deg,
+    rgb(232 200 119 / 0.12) 150deg,
+    rgb(232 200 119 / 0.12) 230deg,
+    #9a7428 280deg,
+    rgb(232 200 119 / 0.12) 330deg);
+  animation: portal-spin 10s linear infinite;
+  box-shadow: 0 50px 110px -50px rgb(201 151 58 / 0.5);
 }
 @keyframes portal-spin { to { --portal-angle: 360deg; } }
-.contact-portal:not([data-play="true"]) { animation-play-state: paused; }
+.contact-frame:not([data-play="true"]) { animation-play-state: paused; }
 
-/* Soft light that follows the cursor inside the portal */
-.contact-spotlight {
-  --mx: 30%;
-  --my: 20%;
-  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(245 158 11 / 0.1), transparent 65%);
+@keyframes contact-seal-spin { to { transform: rotate(360deg); } }
+
+/* Channels circling the dial; the counter-spin keeps each icon upright */
+.contact-orbit {
+  --r: calc(min(21rem, 39svh) + 3.25rem);
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  animation: contact-seal-spin 70s linear infinite;
+}
+.contact-orbit-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem;
+  pointer-events: auto;
+  transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)));
+}
+.contact-orbit-upright {
+  display: block;
+  animation: contact-seal-spin 70s linear infinite reverse;
+}
+.contact-orbit:has(a:hover),
+.contact-orbit:has(a:hover) .contact-orbit-upright { animation-play-state: paused; }
+.contact-orbit-item:hover .contact-ring { transform: scale(1.18); }
+.contact-ring { transition-property: color, border-color, background-color, transform; }
+
+/* The dial's travelling marker */
+.contact-dial-marker {
+  position: absolute;
+  top: 5.5%;
+  left: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.375rem;
+  border-radius: 9999px;
+  background: #fff3cf;
+  box-shadow: 0 0 18px 5px rgb(232 200 119 / 0.75);
+}
+/* The one question on screen, set large */
+.contact-prompt {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding-block: 0.5rem;
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-radius: 0;
+  background: transparent;
+  color: rgb(var(--fg));
+  caret-color: rgb(var(--accent-glow));
+  font-size: 1.375rem;
+  text-align: center;
+  outline: none;
+  resize: none;
+  transition: border-color 0.25s;
 }
 
+/* The send button lights up once the form is ready */
+.contact-send {
+  color: rgb(var(--accent-glow));
+  border: 1px solid rgb(var(--accent) / 0.4);
+  transition: color 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.15s ease-out;
+}
+.contact-send:hover { border-color: rgb(var(--accent-glow)); }
+.contact-send:focus-visible,
+.contact-stage a:focus-visible {
+  outline: 2px solid rgb(var(--accent-glow));
+  outline-offset: 3px;
+}
+.contact-send[data-ready="true"] {
+  color: #0a0a0b;
+  border-color: transparent;
+  background-image: var(--foil);
+  background-size: 200% 100%;
+  animation: contact-sheen 3s ease-in-out infinite alternate, contact-ready 2.4s ease-in-out infinite;
+}
+@keyframes contact-ready {
+  0%, 100% { box-shadow: 0 10px 30px -12px rgb(232 200 119 / 0.45); }
+  50% { box-shadow: 0 14px 50px -8px rgb(232 200 119 / 0.8); }
+}
 /* Light sweep across the send button on hover */
 .contact-send::after {
   content: "";
@@ -271,8 +621,24 @@ h3,
   }
 }
 
+.contact-stage ::selection {
+  background: #e8c877;
+  color: #0a0a0b;
+}
+/* Keep the browser's autofill tint off the dark card */
+.contact-stage input:-webkit-autofill {
+  -webkit-text-fill-color: #fafaf9;
+  box-shadow: inset 0 0 0 100px #0f0e0c;
+  transition: background-color 9999s;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .contact-portal { animation: none; }
+  .contact-foil-text,
+  .contact-frame,
+  .contact-orbit,
+  .contact-orbit-upright,
+  .contact-dial-inner,
+  .contact-send[data-ready="true"] { animation: none; }
 }
 
 /* ───── Footer ───── */
@@ -289,7 +655,7 @@ h3,
   width: 160px;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #fff7e0, transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--accent-soft)), transparent);
   box-shadow: 0 0 12px rgb(var(--accent-glow));
   animation: footer-pulse 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
@@ -304,9 +670,9 @@ h3,
   text-transform: uppercase;
   color: rgb(var(--accent-glow));
 }
-[dir="rtl"] .footer-heading { letter-spacing: 0; font-size: 0.875rem; }
+[dir="rtl"] .footer-heading { letter-spacing: 0; font-size: 0.8125rem; }
 .footer-link {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: rgb(var(--muted));
   transition: color 0.2s ease;
 }
@@ -317,7 +683,7 @@ h3,
   position: relative;
   margin-bottom: -0.14em;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(2.6rem, 10.4vw, 11rem);
+  font-size: clamp(1.5rem, 4.2vw, 4rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.02em;
@@ -334,7 +700,7 @@ h3,
 .footer-mark-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #d97706, #f59e0b 45%, #fcd34d);
+  background: linear-gradient(90deg, rgb(var(--accent-deep)), rgb(var(--accent)) 45%, rgb(var(--accent-soft)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -390,7 +756,7 @@ h3,
 [data-theme="light"] .glass::before,
 [data-theme="light"] .surface::before {
   /* Soft cool tint rather than pure white, so cards don't glare */
-  background: linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%);
+  background: linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(var(--bg-800)) 100%);
 }
 /* :where() keeps this at zero specificity so per-card border/shadow
    utilities (active states, hover glows) still win */
@@ -404,11 +770,11 @@ h3,
   border-color: rgb(var(--accent) / 0.35);
   box-shadow:
     0 1px 2px rgb(28 25 23 / 0.04),
-    0 18px 40px -20px rgb(180 83 9 / 0.35);
+    0 18px 40px -20px rgb(var(--accent) / 0.35);
 }
 
 [data-theme="light"] ::selection {
-  background: rgba(180, 83, 9, 0.18);
+  background: rgb(var(--accent) / 0.18);
   color: rgb(28 25 23);
 }
 

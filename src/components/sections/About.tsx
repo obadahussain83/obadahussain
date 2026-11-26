@@ -19,27 +19,27 @@ export default function About() {
   const { t } = useApp();
 
   return (
-    <section id="about" className="relative overflow-hidden py-20 sm:py-28">
-      <div className="container-px grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-16">
-        <div className="h-[62svh] lg:h-[84svh] lg:max-h-[780px]">
+    <section id="about" className="relative overflow-hidden py-12 sm:py-28">
+      <div className="container-px grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-2 lg:gap-16">
+        <div className="h-[clamp(200px,38svh,340px)] sm:h-[62svh] lg:h-[84svh] lg:max-h-[780px]">
           <PixelPortrait label={`${t.hero.firstName} ${t.hero.lastName}`} />
         </div>
 
         {/* Stretches so the CV button's zone fills the rest of the column */}
         <div className="lg:flex lg:flex-col lg:pt-[12svh]">
           <Reveal className="text-start">
-            <span className="mb-4 block text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow">
+            <span className="mb-2 block text-xs sm:mb-4 font-semibold uppercase tracking-[0.25em] text-accent-glow">
               {t.about.eyebrow}
             </span>
-            <h2 className="text-5xl font-bold leading-[1.1] tracking-tight text-fg rtl:leading-[1.3] sm:text-6xl lg:text-7xl">
+            <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-fg rtl:leading-[1.3] sm:text-6xl lg:text-7xl">
               {t.about.greeting} <span className="text-accent-glow">{t.hero.firstName}</span>
             </h2>
-            <p className="mt-6 max-w-xl text-lg leading-[1.8] text-muted">{t.about.text}</p>
-            <p className="mt-5 text-sm font-medium text-fg/80">
+            <p className="mt-3 max-w-xl text-base leading-[1.75] sm:mt-6 sm:text-lg sm:leading-[1.8] text-muted">{t.about.text}</p>
+            <p className="mt-3 text-sm font-medium sm:mt-5 text-fg/80">
               {t.about.cards[0].value} · {t.about.cards[1].value} · {t.about.cards[3].value}
             </p>
 
-            <div className="mt-9 flex gap-10 sm:gap-14">
+            <div className="mt-5 flex gap-8 sm:mt-9 sm:gap-14">
               <Stat value={projects.length} label={t.about.stats[0].label} />
               <Stat value={techCount} label={t.about.stats[1].label} />
             </div>

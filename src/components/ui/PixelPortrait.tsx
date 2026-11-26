@@ -262,7 +262,7 @@ export default function PixelPortrait({ label }: { label: string }) {
       build();
       draw();
     });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
 
     return () => {
       disposed = true;

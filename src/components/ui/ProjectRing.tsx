@@ -13,7 +13,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiGithub } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiGithub, FiGlobe } from "react-icons/fi";
 import { FaGooglePlay } from "react-icons/fa";
 import type { Project } from "@/data/projects";
 import { useApp } from "@/context/AppProviders";
@@ -34,9 +34,9 @@ export interface RingItem {
   i: number;
 }
 
-const IDLE_SPEED = 9; // deg per second, a full turn every ~40s
-const RESUME_AFTER = 1000; // ms of no interaction before drifting again
-const DRAG_RATIO = 0.35; // deg per dragged px
+const SECONDS_PER_CARD = 13;
+const RESUME_AFTER = 7000; // allow time to read after any interaction
+const DRAG_RATIO = 0.12; // deg per dragged px
 const SNAP = { type: "spring", duration: 0.8, bounce: 0.15 } as const;
 
 const FOCUS_HOLD = 3500; // ms a focused card stays put while the page scrolls to it
@@ -49,7 +49,7 @@ export const focusProject = (title: string) =>
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 export default function ProjectRing({ items }: { items: RingItem[] }) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const reduceMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const inView = useInView(stageRef, { margin: "-15% 0px" });
@@ -90,6 +90,8 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
   const cardEls = useRef<(HTMLElement | null)[]>([]);
 
   const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const hovered = useRef(false);
   useMotionValueEvent(rot, "change", (r) => {
     const idx = mod(Math.round(-r / step), n);
     setActive((prev) => (prev === idx ? prev : idx));
@@ -118,13 +120,13 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
   };
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion || n < 2 || !inView) return;
-    if (dragging.current || anim.current || pointerOnLink()) return;
+    if (!playing || reduceMotion || n < 2 || !inView) return;
+    if (hovered.current || dragging.current || anim.current || pointerOnLink()) return;
     // performance.now(), not the callback's time: that one counts from mount, so
     // it runs behind lastInteract and stretches the pause.
     const now = performance.now();
     if (now < holdUntil.current || now - lastInteract.current < RESUME_AFTER) return;
-    rot.set(rot.get() - (IDLE_SPEED * delta) / 1000);
+    rot.set(rot.get() - (step / SECONDS_PER_CARD) * Math.min(delta, 50) / 1000);
   });
 
   const springTo = (target: number) => {
@@ -187,9 +189,12 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
         onPointerMove={(e) => {
           if (e.pointerType === "mouse") pointer.current = { x: e.clientX, y: e.clientY };
         }}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") hovered.current = true; }}
         onPointerLeave={() => {
           pointer.current = null;
+          hovered.current = false;
         }}
+        onFocusCapture={() => { setPlaying(false); }}
       >
         {/* Soft floor glow under the ring */}
         <div
@@ -252,7 +257,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
           onPanEnd={(_, info) => {
             dragging.current = false;
             // Carry the flick's momentum, then land on a card.
-            const projected = rot.get() + info.velocity.x * DRAG_RATIO * 0.3;
+            const projected = rot.get() + Math.max(-step, Math.min(step, info.velocity.x * DRAG_RATIO * 0.12));
             springTo(Math.round(projected / step) * step);
           }}
         >
@@ -290,16 +295,16 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
       {/* Controls */}
       {n > 1 && (
         <div className="mt-6 flex flex-col items-center gap-3">
-          <div className="flex items-center gap-4" dir="ltr">
+          <div className="flex w-full max-w-xl items-center justify-center gap-2 sm:gap-4" dir="ltr">
             <button
               type="button"
               onClick={() => rotateBy(1)}
               aria-label={t.projects.ring.prev}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-card/15 text-fg/80 transition-[transform,border-color,color] duration-150 ease-out hover:border-accent/50 hover:text-accent-glow active:scale-[0.96]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-card/15 text-fg/80 transition-[transform,border-color,color] duration-150 ease-out hover:border-accent/50 hover:text-accent-glow active:scale-[0.96]"
             >
               <FiChevronLeft size={18} />
             </button>
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center justify-center gap-1 sm:gap-2">
               {items.map(({ project, i }, idx) => (
                 <button
                   key={project.title}
@@ -307,7 +312,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
                   onClick={() => snapTo(idx)}
                   aria-label={`${t.projects.ring.goTo}: ${t.projects.items[i]?.title ?? project.title}`}
                   aria-current={idx === active}
-                  className="group flex h-6 min-w-[1.5rem] items-center justify-center"
+                  className="group flex h-6 min-w-[1rem] items-center justify-center sm:min-w-[1.5rem]"
                 >
                   <span
                     className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out ${
@@ -321,10 +326,14 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
               type="button"
               onClick={() => rotateBy(-1)}
               aria-label={t.projects.ring.next}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-card/15 text-fg/80 transition-[transform,border-color,color] duration-150 ease-out hover:border-accent/50 hover:text-accent-glow active:scale-[0.96]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-card/15 text-fg/80 transition-[transform,border-color,color] duration-150 ease-out hover:border-accent/50 hover:text-accent-glow active:scale-[0.96]"
             >
               <FiChevronRight size={18} />
             </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="text-xs tabular-nums text-muted" dir="ltr">{active + 1} / {n}</span>
+            {!reduceMotion && <button type="button" onClick={() => { touch(); setPlaying(!playing); }} className="min-h-9 rounded-full border border-card/15 px-4 text-xs text-fg hover:border-accent/40">{playing ? (lang === "ar" ? "إيقاف الدوران" : "Pause rotation") : (lang === "ar" ? "تشغيل الدوران" : "Play rotation")}</button>}
           </div>
           <p className="text-xs text-muted-faint">{t.projects.ring.hint}</p>
         </div>
@@ -395,15 +404,26 @@ function RingCard({
       }}
     >
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden">
-        <Image
-          src={project.image}
-          alt={tr?.title ?? project.title}
-          fill
-          draggable={false}
-          sizes={large ? "460px" : "320px"}
-          className="object-cover object-top"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-night-900/70 via-night-900/10 to-transparent" />
+        {project.image ? (
+          <>
+            <Image
+              src={project.image}
+              alt={tr?.title ?? project.title}
+              fill
+              draggable={false}
+              sizes={large ? "460px" : "320px"}
+              className={project.image === "/projects/gssp.jpg" ? "object-contain bg-night-800" : "object-cover object-top"}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-night-900/70 via-night-900/10 to-transparent" />
+          </>
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-night-800 px-6 pt-6 text-center">
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--accent)/0.14),transparent_72%)]" />
+            <FiGlobe aria-hidden="true" className="relative text-accent-glow" size={30} />
+            <span className="relative line-clamp-2 text-lg font-semibold text-fg">{tr?.title ?? project.title}</span>
+            <span dir="ltr" className="relative max-w-full truncate text-xs text-muted">{new URL(project.liveUrl).hostname}</span>
+          </div>
+        )}
         {project.tag && (
           <span
             className={`absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-md ${
@@ -428,7 +448,7 @@ function RingCard({
           {tr?.description ?? project.description}
         </p>
 
-        <div className={`flex flex-wrap gap-1.5 overflow-hidden ${large ? "mt-4 max-h-7" : "mt-3 max-h-6"}`}>
+        <div className={`flex flex-wrap gap-1.5 overflow-hidden ${project.technologies.length === 0 ? "hidden" : large ? "mt-4 max-h-7" : "mt-3 max-h-6"}`}>
           {project.technologies.map((tech) => (
             <span
               key={tech}

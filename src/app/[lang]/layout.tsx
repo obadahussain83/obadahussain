@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Inter, JetBrains_Mono, Playfair_Display, Cairo, Lalezar } from "next/font/google";
+import { Inter, JetBrains_Mono, Playfair_Display, Cairo, Lalezar, Aref_Ruqaa } from "next/font/google";
 import "../globals.css";
 import AppProviders from "@/context/AppProviders";
 import { site } from "@/data/site";
@@ -10,7 +10,7 @@ import { site } from "@/data/site";
 // - language comes from the server (middleware + lang cookie); visitors who
 //   only have the older localStorage value get the cookie set and one reload;
 // - opens the page at the hero on refresh instead of the old scroll position.
-const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')||'dark');if(!/(^|; )lang=/.test(document.cookie)){var l=localStorage.getItem('lang');if(l==='ar'||l==='en'){document.cookie='lang='+l+'; path=/; max-age=31536000; samesite=lax';if(l!==e.lang){location.reload();return;}}}}catch(x){}})();`;
+const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=localStorage.getItem('palette');e.setAttribute('data-palette',['silver','gold','blue','purple','emerald','lime'].indexOf(p)>=0?p:'silver');if(!/(^|; )lang=/.test(document.cookie)){var l=localStorage.getItem('lang');if(l==='ar'||l==='en'){document.cookie='lang='+l+'; path=/; max-age=31536000; samesite=lax';if(l!==e.lang){location.reload();return;}}}}catch(x){}})();`;
 
 const LANGS = ["ar", "en"] as const;
 type Lang = (typeof LANGS)[number];
@@ -55,6 +55,15 @@ const lalezar = Lalezar({
   weight: "400",
   variable: "--font-display-ar",
   display: "swap",
+});
+
+// Calligraphic Arabic for the contact headline; below the fold, so no preload.
+const arefRuqaa = Aref_Ruqaa({
+  subsets: ["arabic"],
+  weight: "700",
+  variable: "--font-ruqaa",
+  display: "swap",
+  preload: false,
 });
 
 const siteUrl = site.url;
@@ -102,7 +111,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: "#f8f9fb",
   width: "device-width",
   initialScale: 1,
 };
@@ -119,9 +128,10 @@ export default function RootLayout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      data-theme="dark"
+      data-theme="light"
+      data-palette="silver"
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} ${cairo.variable} ${lalezar.variable}`}
+      className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} ${cairo.variable} ${lalezar.variable} ${arefRuqaa.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />

@@ -55,16 +55,16 @@ export default function Reels() {
   const close = useCallback(() => history.back(), []);
 
   return (
-    <section id="reels" className="relative overflow-hidden py-24 sm:py-32">
+    <section id="reels" className="relative overflow-hidden py-12 sm:py-32">
       <div className="container-px">
-        <Reveal className="mb-10 max-w-2xl text-start sm:mb-12">
-          <span className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow">
+        <Reveal className="mb-5 max-w-2xl text-start sm:mb-12">
+          <span className="mb-2 flex items-center sm:mb-4 gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow">
             {t.reels.eyebrow}
           </span>
           <h2 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl md:text-5xl">
             {t.reels.title}
           </h2>
-          <p className="mt-5 text-base leading-[1.7] text-muted sm:text-lg">
+          <p className="mt-3 text-base sm:mt-5 leading-[1.7] text-muted sm:text-lg">
             {t.reels.description}
           </p>
         </Reveal>
