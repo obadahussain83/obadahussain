@@ -57,7 +57,7 @@ export default function Navbar() {
 
   // Lock body scroll while the mobile menu is open.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    document.body.style.overflow = open && window.innerWidth < 1280 ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -77,11 +77,11 @@ export default function Navbar() {
           : "border-b border-transparent bg-transparent"
       }`}
     >
-      <nav className="container-px flex h-16 items-center justify-between sm:h-20">
+      <nav className="mx-auto flex h-16 w-full max-w-[1800px] items-center justify-between gap-3 px-5 sm:h-20 sm:px-8 xl:gap-5">
         {/* Brand */}
         <button
           onClick={() => handleNav("#home")}
-          className="group flex items-center xl:absolute xl:start-8 xl:top-1/2 xl:-translate-y-1/2"
+          className="group flex shrink-0 items-center"
           title="Go to home"
           aria-label={site.name}
         >
@@ -90,7 +90,7 @@ export default function Navbar() {
 
         {/* Desktop links (on xl the logo sits at the page edge, so the links
             centre on the page instead of being pushed by it) */}
-        <ul className="hidden items-center gap-1 md:flex xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2">
+        <ul className="hidden min-w-0 flex-1 items-center justify-center gap-0 xl:flex 2xl:gap-1">
           {navLinks.map((link) => {
             const isActive = active === link.href;
             return (
@@ -98,7 +98,7 @@ export default function Navbar() {
                 <button
                   onClick={() => handleNav(link.href)}
                   aria-current={isActive ? "true" : undefined}
-                  className={`relative rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`relative whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium 2xl:px-3 transition-colors ${
                     isActive
                       ? "text-accent-glow"
                       : "text-fg/80 hover:text-accent-glow"
@@ -117,19 +117,19 @@ export default function Navbar() {
         </ul>
 
         {/* Controls + CTA + mobile toggle */}
-        <div className="flex items-center gap-2 xl:ms-auto">
+        <div className="flex shrink-0 items-center gap-2">
           <ToggleControls />
 
           <button
             onClick={() => handleNav("#contact")}
-            className="hidden rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-semibold text-night-900 shadow-glow-sm transition-transform duration-200 hover:scale-105 lg:inline-flex"
+            className="hidden rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-semibold text-night-900 shadow-glow-sm transition-transform duration-200 hover:scale-105 min-[1440px]:inline-flex"
           >
             {t.nav.cta}
           </button>
 
           <button
             onClick={() => setOpen((v) => !v)}
-            className="glass-capsule relative inline-flex h-10 w-10 items-center justify-center rounded-full text-fg md:hidden sm:h-11 sm:w-11"
+            className="glass-capsule relative inline-flex h-10 w-10 items-center justify-center rounded-full text-fg xl:hidden sm:h-11 sm:w-11"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
           >
@@ -157,7 +157,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="overflow-hidden border-t border-accent/10 bg-night-900/95 backdrop-blur-xl md:hidden">
+        <div className="overflow-hidden border-t border-accent/10 bg-night-900/95 backdrop-blur-xl xl:hidden">
           <ul className="container-px flex flex-col gap-1 py-4">
             {navLinks.map((link) => {
               const isActive = active === link.href;

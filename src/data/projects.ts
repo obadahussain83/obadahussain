@@ -1,4 +1,5 @@
 export interface Project {
+  slug: string;
   title: string;
   description: string;
   technologies: string[];
@@ -19,6 +20,7 @@ export interface Project {
  */
 export const projects: Project[] = [
   {
+    slug: "dorosak",
     title: "Dorosak",
     description:
       "Modern educational platform featuring interactive learning interfaces and AI-assisted experiences.",
@@ -29,6 +31,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "nexstock",
     title: "NexStock SaaS Landing Page",
     description:
       "Inventory and stock management system with dashboards, product management and reporting tools.",
@@ -39,6 +42,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "digital-invitations",
     title: "Digital Invitations",
     description:
       "Interactive digital invitation experiences with animations, countdowns, maps and mobile-first layouts.",
@@ -49,6 +53,7 @@ export const projects: Project[] = [
     tag: "personal",
   },
   {
+    slug: "addha",
     title: "Addha",
     description:
       "A scorekeeping calculator for card games, track rounds, running scores and results in real time. Available on the web and on Google Play.",
@@ -60,6 +65,7 @@ export const projects: Project[] = [
     tag: "personal",
   },
   {
+    slug: "ibook-interactive",
     title: "iBook – Interactive Books",
     description: "An educational platform for interactive books, curricula and digital activities.",
     technologies: [],
@@ -69,6 +75,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ibook-games",
     title: "iBook Games",
     description: "Browser-based interactive educational games.",
     technologies: [],
@@ -78,6 +85,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "edugames24",
     title: "EduGames24",
     description: "Educational games and activities for different grade levels.",
     technologies: [],
@@ -87,6 +95,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ibook-portal",
     title: "iBook – Books Portal",
     description: "A sign-in portal for educational book services.",
     technologies: [],
@@ -96,6 +105,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ranaura-pos",
     title: "Ranaura POS",
     description: "A point-of-sale system for sales, products and commercial operations.",
     technologies: [],
@@ -105,6 +115,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ranaura-shop",
     title: "Ranaura Shop",
     description: "A platform for creating and managing online stores and orders.",
     technologies: [],
@@ -114,6 +125,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ranaura-menu",
     title: "Ranaura Menu",
     description: "A digital food menu service for restaurants.",
     technologies: [],
@@ -123,6 +135,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ranaura-crm",
     title: "Ranaura CRM",
     description: "A system for managing customers, orders and workflows.",
     technologies: [],
@@ -132,6 +145,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "ranaura-hub",
     title: "Ranaura Hub",
     description: "A dashboard for customer communication channels and support messages.",
     technologies: [],
@@ -141,6 +155,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "taj-mahal-pos",
     title: "Taj Mahal POS",
     description: "A system for sales, inventory and point-of-sale operations.",
     technologies: [],
@@ -150,6 +165,7 @@ export const projects: Project[] = [
     tag: "company",
   },
   {
+    slug: "gssp",
     title: "GSSP – Ministry of Social Development",
     description: "An online portal associated with the Palestinian Ministry of Social Development’s programs.",
     technologies: [],

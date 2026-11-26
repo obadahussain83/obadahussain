@@ -2,171 +2,195 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FiChevronDown, FiChevronUp, FiPlay, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
-import { reels, type Reel } from "@/data/reels";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiChevronDown, FiChevronUp, FiMaximize, FiPause, FiPlay, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
+import { reels } from "@/data/reels";
 import Reveal from "@/components/ui/Reveal";
 import { useApp } from "@/context/AppProviders";
 
+const reelInfo = [
+  { en: "A quick tour of the portfolio and its interactive design.", ar: "جولة سريعة داخل الموقع الشخصي وتصميمه التفاعلي.", href: "/#home" },
+  { en: "A look at Addha, the scorekeeping app for card games.", ar: "تعرّف على تطبيق أضحى لحساب نتائج ألعاب الورق.", href: "/projects/addha" },
+  { en: "A preview of animated digital invitations and their mobile experience.", ar: "معاينة الدعوات الرقمية التفاعلية وتجربتها على الموبايل.", href: "/projects/digital-invitations" },
+];
+
 export default function Reels() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
+  const ar = lang === "ar";
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState<number | null>(null);
   const [active, setActive] = useState(0);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [inView, setInView] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const expandRef = useRef<HTMLButtonElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const wasOpen = useRef(false);
+  const isOpen = open !== null;
+  const current = reels[active];
+  const info = reelInfo[active];
+  const title = t.reels.items[active]?.title ?? "";
+  const control = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-card/15 text-fg transition-colors hover:border-accent/50 hover:text-accent-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
-  // Phone carousel: track which card is centred for the dots.
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
-        }
-      },
-      { root: row, threshold: 0.6 },
-    );
-    row.querySelectorAll("[data-index]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+  const select = useCallback((i: number) => {
+    setActive((i + reels.length) % reels.length);
+    setPaused(false);
+    setProgress(0);
   }, []);
 
-  // The viewer owns a history entry, so the phone's back button closes it.
-  // Closing from the UI goes back too, which lands in the same handler.
-  const lastOpened = useRef<number | null>(null);
-  const openAt = (i: number) => {
-    history.pushState({ reelViewer: true }, "");
-    lastOpened.current = i;
-    setOpen(i);
+  useEffect(() => {
+    const el = phoneRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.45), { threshold: [0, 0.45] });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const sync = () => {
+      if (!inView || isOpen || paused || document.hidden || reduceMotion) video.pause();
+      else video.play().catch(() => { setPaused(true); });
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => { document.removeEventListener("visibilitychange", sync); video.pause(); };
+  }, [active, inView, isOpen, paused, reduceMotion]);
+
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      setPaused(false);
+      video.play().catch(() => setPaused(true));
+    } else {
+      video.pause();
+      setPaused(true);
+    }
   };
-  const isOpen = open !== null;
+
+  const openAt = () => {
+    history.pushState({ reelViewer: true }, "");
+    wasOpen.current = true;
+    setOpen(active);
+  };
+  const close = useCallback(() => history.back(), []);
   useEffect(() => {
     if (!isOpen) {
-      // Hand focus back to the card that opened the viewer, after the
-      // router has finished restoring the history entry.
-      const i = lastOpened.current;
-      if (i === null) return;
-      const id = setTimeout(() => cardRefs.current[i]?.focus({ preventScroll: true }), 80);
-      return () => clearTimeout(id);
+      if (wasOpen.current) expandRef.current?.focus({ preventScroll: true });
+      return;
     }
     const onPop = () => setOpen(null);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [isOpen]);
-  const close = useCallback(() => history.back(), []);
 
   return (
     <section id="reels" className="relative overflow-hidden py-12 sm:py-32">
       <div className="container-px">
-        <Reveal className="mb-5 max-w-2xl text-start sm:mb-12">
-          <span className="mb-2 flex items-center sm:mb-4 gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow">
-            {t.reels.eyebrow}
-          </span>
-          <h2 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl md:text-5xl">
-            {t.reels.title}
-          </h2>
-          <p className="mt-3 text-base sm:mt-5 leading-[1.7] text-muted sm:text-lg">
-            {t.reels.description}
-          </p>
+        <Reveal className="mb-7 max-w-2xl text-start sm:mb-12">
+          <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow sm:mb-4">{t.reels.eyebrow}</span>
+          <h2 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl md:text-5xl">{t.reels.title}</h2>
+          <p className="mt-3 text-base leading-[1.7] text-muted sm:mt-5 sm:text-lg">{t.reels.description}</p>
         </Reveal>
 
-        {/* Swipeable row on phones; centred rows from tablet up, so any count lays out evenly */}
-        <div
-          ref={rowRef}
-          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-6 sm:overflow-visible sm:px-0"
-        >
-          {reels.map((reel, i) => (
-            <div key={reel.video} data-index={i} className="w-[64%] shrink-0 snap-center sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]">
-              <Reveal delay={i * 0.08}>
-                <ReelCard
-                  buttonRef={(el) => {
-                    cardRefs.current[i] = el;
-                  }}
-                  reel={reel}
-                  title={t.reels.items[i]?.title ?? ""}
-                  onOpen={() => openAt(i)}
-                />
-              </Reveal>
-            </div>
-          ))}
-        </div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,340px)_minmax(0,1fr)] lg:gap-10">
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[420px] w-[420px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/15 blur-[100px]" />
 
-        {reels.length > 1 && (
-          <div className="mt-5 flex justify-center gap-2 sm:hidden" aria-hidden="true">
-            {reels.map((reel, i) => (
-              <span
-                key={reel.video}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-accent" : "w-1.5 bg-card/25"}`}
-              />
-            ))}
+          {/* Video information */}
+          <div className="order-2 min-w-0 text-center lg:order-1 lg:text-start">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={active} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                <div className="mb-3 flex items-center justify-center gap-2 font-mono text-xs font-semibold tracking-widest text-accent-glow lg:justify-start" dir="ltr">
+                  <span className="h-px w-7 bg-accent" /> REEL {String(active + 1).padStart(2, "0")} / {String(reels.length).padStart(2, "0")}
+                </div>
+                <h3 className="text-2xl font-bold leading-tight text-fg sm:text-3xl lg:text-4xl">{title}</h3>
+                {info && <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted sm:text-base lg:mx-0">{ar ? info.ar : info.en}</p>}
+                {info && <a href={ar ? info.href : "/en" + (info.href === "/#home" ? "#home" : info.href)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-5 text-sm font-semibold text-fg transition-colors hover:border-accent/60 hover:bg-accent/20">{ar ? "شاهد المشروع" : "Explore project"}<FiArrowUpRight className="text-accent-glow rtl:-scale-x-100" /></a>}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        )}
-      </div>
 
+          {/* In-page vertical player, with a theme-aware phone frame */}
+          <div className="order-1 flex min-w-0 flex-col items-center lg:order-2">
+            <div ref={phoneRef} className="reel-phone relative w-[min(78vw,310px,calc(64svh*9/16))] min-w-[210px] sm:w-[min(340px,calc(73svh*9/16))]">
+              <div className="reel-phone-screen relative aspect-[9/16] overflow-hidden bg-black">
+                <div aria-hidden="true" className="reel-phone-island pointer-events-none absolute left-1/2 top-2.5 z-20 -translate-x-1/2"><span /></div>
+                <div className="absolute inset-0 touch-none"
+                  onPointerDown={(e) => { if (e.button !== 0) return; swipe.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
+                  onPointerCancel={() => { swipe.current = null; }}
+                  onPointerUp={(e) => {
+                    const start = swipe.current; swipe.current = null;
+                    if (!start) return;
+                    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+                    if (Math.abs(dy) > 32 && Math.abs(dy) >= Math.abs(dx)) select(active + (dy < 0 ? 1 : -1));
+                    else if (Math.abs(dx) > 32) select(active + (dx < 0 ? 1 : -1));
+                    else if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) togglePlay();
+                  }}
+                >
+                  <motion.video key={current.video} ref={videoRef} src={current.video} poster={current.poster}
+                    muted={muted} playsInline loop preload={inView ? "metadata" : "none"}
+                    aria-label={title}
+                    initial={reduceMotion ? false : { opacity: 0.4, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
+                    onTimeUpdate={(e) => { const v = e.currentTarget; setProgress(v.duration ? v.currentTime / v.duration : 0); }}
+                    className="h-full w-full object-contain" />
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 pb-6 pt-16 text-white">
+                  <p className="text-sm font-semibold">{title}</p>
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/30"><div className="h-full rounded-full bg-white" style={{ width: progress * 100 + "%" }} /></div>
+                </div>
+                <div className="absolute end-2 top-11 z-20 flex flex-col gap-2">
+                  <button type="button" onClick={() => setMuted(v => !v)} aria-label={muted ? t.reels.unmute : t.reels.mute} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white">{muted ? <FiVolumeX /> : <FiVolume2 />}</button>
+                  <button ref={expandRef} type="button" onClick={openAt} aria-label={ar ? "ملء الشاشة" : "Fullscreen"} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white"><FiMaximize /></button>
+                  <button type="button" onClick={togglePlay} aria-label={paused || reduceMotion ? t.reels.play : (ar ? "إيقاف مؤقت" : "Pause")} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white">{paused || reduceMotion ? <FiPlay /> : <FiPause />}</button>
+                </div>
+                {paused && <button type="button" onClick={togglePlay} aria-label={t.reels.play} className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur"><FiPlay size={22}/></button>}
+                <div aria-hidden="true" className="reel-phone-glass pointer-events-none absolute inset-0 z-10" />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-[6px] left-1/2 z-20 h-[3px] w-[30%] -translate-x-1/2 rounded-full bg-white/75" />
+              </div>
+              <span aria-hidden="true" className="reel-phone-button reel-phone-power" />
+              <span aria-hidden="true" className="reel-phone-button reel-phone-silent" />
+              <span aria-hidden="true" className="reel-phone-button reel-phone-volume-up" />
+              <span aria-hidden="true" className="reel-phone-button reel-phone-volume-down" />
+            </div>
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <button type="button" onClick={() => select(active - 1)} aria-label={t.reels.prev} className={control}><FiChevronUp size={20}/></button>
+              <span className="text-xs tabular-nums text-muted" dir="ltr">{active + 1} / {reels.length}</span>
+              <button type="button" onClick={() => select(active + 1)} aria-label={t.reels.next} className={control}><FiChevronDown size={20}/></button>
+            </div>
+            <p className="mt-2 text-center text-xs text-muted">{ar ? "اسحب على الفيديو أو استخدم الأسهم" : "Swipe on the video or use the arrows"}</p>
+          </div>
+
+          {/* Playlist: compact previews instead of duplicate playing videos */}
+          <div className="order-3 min-w-0 lg:order-3">
+            <div className="mb-3 hidden text-xs font-semibold uppercase tracking-widest text-muted lg:block">{ar ? "اختر الفيديو" : "Watch next"}</div>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1">
+              {reels.map((reel, i) => (
+                <button type="button" key={reel.video} aria-pressed={active === i} onClick={() => select(i)}
+                  className={`group flex min-w-0 flex-col items-center gap-2 rounded-2xl border p-2 text-start transition-colors lg:flex-row lg:gap-3 lg:p-3 ${active === i ? "border-accent/50 bg-accent/10" : "border-card/10 bg-card/[0.025] hover:border-accent/30"}`}>
+                  <div className="relative aspect-[9/16] w-12 shrink-0 overflow-hidden rounded-lg bg-black sm:w-14">
+                    <img src={reel.poster} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <span className="absolute inset-0 grid place-items-center bg-black/25 text-white"><FiPlay size={17}/></span>
+                  </div>
+                  <div className="min-w-0 text-center lg:text-start">
+                    <span className="block text-[10px] font-mono text-accent-glow" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="block break-words text-xs font-semibold leading-snug text-fg sm:text-sm">{t.reels.items[i]?.title ?? ""}</span>
+                    {active === i && <span className="mt-1 hidden text-xs text-muted lg:block">{ar ? "الفيديو الحالي" : "Now selected"}</span>}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
       {open !== null && <ReelViewer start={open} onClose={close} />}
     </section>
   );
 }
-
-/* Card: poster with a play button; on hover-capable screens it previews muted. */
-const ReelCard = ({
-  buttonRef,
-  reel,
-  title,
-  onOpen,
-}: {
-  buttonRef: (el: HTMLButtonElement | null) => void;
-  reel: Reel;
-  title: string;
-  onOpen: () => void;
-}) => {
-  const { t } = useApp();
-  const video = useRef<HTMLVideoElement>(null);
-  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  const preview = (on: boolean) => {
-    const v = video.current;
-    if (!v || !canHover()) return;
-    if (on) {
-      v.play().catch(() => {});
-    } else {
-      v.pause();
-      v.currentTime = 0;
-    }
-  };
-
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      onClick={onOpen}
-      onMouseEnter={() => preview(true)}
-      onMouseLeave={() => preview(false)}
-      aria-label={`${t.reels.play}: ${title}`}
-      className="group relative block aspect-[9/16] w-full overflow-hidden rounded-3xl border border-card/10 bg-card/5 text-start shadow-lg outline-none transition-transform duration-300 focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]"
-    >
-      <video
-        ref={video}
-        src={reel.video}
-        poster={reel.poster}
-        preload="none"
-        muted
-        playsInline
-        loop
-        aria-hidden="true"
-        tabIndex={-1}
-        className="pointer-events-none h-full w-full object-cover"
-      />
-      <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors duration-300 group-hover:bg-transparent">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-black shadow-xl transition-all duration-300 group-hover:scale-90 group-hover:opacity-0">
-          <FiPlay className="ms-1 h-6 w-6" />
-        </span>
-      </span>
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-4 pt-14">
-        <span className="block text-sm font-semibold text-white">{title}</span>
-      </span>
-    </button>
-  );
-};
 
 /* Fullscreen viewer: vertical swipe between reels like Reels/Shorts ------- */
 function ReelViewer({ start, onClose }: { start: number; onClose: () => void }) {

@@ -28,9 +28,9 @@ interface Geometry {
 }
 
 // Smooth, alternating S-curve through every node centre.
-function buildPath(points: { x: number; y: number }[], h: number, amp: number) {
+function buildPath(points: { x: number; y: number }[], amp: number) {
   if (!points.length) return "";
-  const pts = [{ x: points[0].x, y: 0 }, ...points, { x: points[points.length - 1].x, y: h }];
+  const pts = [{ x: points[0].x, y: 0 }, ...points];
   let d = `M ${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1];
@@ -70,7 +70,7 @@ export default function Experience() {
     setGeo({
       w: box.width,
       h: box.height,
-      d: buildPath(points, box.height, amp),
+      d: buildPath(points, amp),
       nodeYs: points.map((p) => p.y),
     });
   }, []);
@@ -292,7 +292,7 @@ export default function Experience() {
                   label=""
                 />
               </div>
-              <div className="col-start-2 row-start-1 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-6 md:flex md:justify-center">
+              <div className="relative z-10 col-start-2 row-start-1 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-6 md:flex md:justify-center">
                 <a
                   href="#contact"
                   onClick={(e) => {

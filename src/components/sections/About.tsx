@@ -32,7 +32,7 @@ export default function About() {
               {t.about.eyebrow}
             </span>
             <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-fg rtl:leading-[1.3] sm:text-6xl lg:text-7xl">
-              {t.about.greeting} <span className="text-accent-glow">{t.hero.firstName}</span>
+              {t.about.greeting} <span className="text-accent-glow">{t.hero.firstName} {t.hero.lastName}</span>
             </h2>
             <p className="mt-3 max-w-xl text-base leading-[1.75] sm:mt-6 sm:text-lg sm:leading-[1.8] text-muted">{t.about.text}</p>
             <p className="mt-3 text-sm font-medium sm:mt-5 text-fg/80">

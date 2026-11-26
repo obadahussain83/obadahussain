@@ -5,12 +5,8 @@ import "../globals.css";
 import AppProviders from "@/context/AppProviders";
 import { site } from "@/data/site";
 
-// Runs before paint:
-// - applies the saved theme (avoids a flash of the wrong theme);
-// - language comes from the server (middleware + lang cookie); visitors who
-//   only have the older localStorage value get the cookie set and one reload;
-// - opens the page at the hero on refresh instead of the old scroll position.
-const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=localStorage.getItem('palette');e.setAttribute('data-palette',['silver','gold','blue','purple','emerald','lime'].indexOf(p)>=0?p:'silver');if(!/(^|; )lang=/.test(document.cookie)){var l=localStorage.getItem('lang');if(l==='ar'||l==='en'){document.cookie='lang='+l+'; path=/; max-age=31536000; samesite=lax';if(l!==e.lang){location.reload();return;}}}}catch(x){}})();`;
+// Theme and palette hydrate before paint; language is determined by the URL.
+const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=localStorage.getItem('palette');e.setAttribute('data-palette',['silver','gold','blue','purple','emerald','lime'].indexOf(p)>=0?p:'silver');}catch(x){}})();`;
 
 const LANGS = ["ar", "en"] as const;
 type Lang = (typeof LANGS)[number];
@@ -68,47 +64,25 @@ const arefRuqaa = Aref_Ruqaa({
 
 const siteUrl = site.url;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  // /ar and /en exist internally; "/" is the one public URL.
-  alternates: { canonical: "/" },
-  title: "Obada Hussein | Full Stack Developer",
-  description:
-    "Full Stack Developer portfolio showcasing web applications, frontend development, backend development and modern digital experiences.",
-  keywords: [
-    "Obada Hussein",
-    "Full Stack Developer",
-    "Web Developer",
-    "React",
-    "Next.js",
-    "Node.js",
-    "Laravel",
-    "Portfolio",
-  ],
-  authors: [{ name: "Obada Hussein" }],
-  creator: "Obada Hussein",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    title: "Obada Hussein | Full Stack Developer",
-    description:
-      "Full Stack Developer portfolio showcasing web applications, frontend development, backend development and modern digital experiences.",
-    siteName: "Obada Hussein",
-    // The social preview image is generated as a PNG by
-    // src/app/opengraph-image.tsx (Next's file convention wires it in here).
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Obada Hussein | Full Stack Developer",
-    description:
-      "Full Stack Developer portfolio showcasing web applications, frontend development, backend development and modern digital experiences.",
-  },
-  icons: {
-    icon: "/favicon.png",
-    apple: "/apple-touch-icon.png",
-  },
-};
+export function generateMetadata({ params }: { params: { lang: Lang } }): Metadata {
+  const ar = params.lang === "ar";
+  const title = ar ? "عبادة حسين | مطوّر برمجيات Full Stack - Obada Hussein" : "Obada Hussein | Full Stack Developer in Palestine";
+  const description = ar
+    ? "الموقع الشخصي لعبادة حسين (Obada Hussein)، مطوّر Full Stack من فلسطين. استعرض مشاريعي في تطوير مواقع وتطبيقات الويب، مهاراتي وخبراتي والسيرة الذاتية."
+    : "Official portfolio of Obada Hussein (عبادة حسين), a Full Stack Developer from Palestine. Explore web development projects, technical skills, experience and CV.";
+  return {
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    authors: [{ name: "Obada Hussein", url: siteUrl }],
+    creator: "Obada Hussein",
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+    alternates: { canonical: ar ? "/" : "/en", languages: { ar: "/", en: "/en", "x-default": "/" } },
+    openGraph: { type: "website", locale: ar ? "ar_PS" : "en_US", alternateLocale: ar ? ["en_US"] : ["ar_PS"], url: ar ? siteUrl : siteUrl + "/en", title, description, siteName: "Obada Hussein | عبادة حسين" },
+    twitter: { card: "summary_large_image", title, description },
+    icons: { icon: "/favicon.png", apple: "/apple-touch-icon.png" },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#f8f9fb",

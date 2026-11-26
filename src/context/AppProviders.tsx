@@ -57,17 +57,11 @@ export default function AppProviders({
   }, []);
 
   const toggleLang = useCallback(() => {
-    setLang((prev) => {
-      const next: Lang = prev === "en" ? "ar" : "en";
-      try {
-        localStorage.setItem("lang", next);
-      } catch {}
-      // The middleware reads this to serve the matching prerendered page.
-      document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`;
-      applyDocument(next, theme);
-      return next;
-    });
-  }, [theme]);
+    const next: Lang = lang === "en" ? "ar" : "en";
+    const path = window.location.pathname.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
+    const target = next === "en" ? "/en" + (path === "/" ? "" : path) : path;
+    window.location.assign(target + window.location.search + window.location.hash);
+  }, [lang]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {

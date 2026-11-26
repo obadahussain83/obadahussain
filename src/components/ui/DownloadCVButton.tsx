@@ -1,103 +1,52 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
-import { FiDownload } from "react-icons/fi";
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useReducedMotion,
-} from "framer-motion";
+import { FiArrowDown, FiArrowUpRight, FiFileText } from "react-icons/fi";
+import { useApp } from "@/context/AppProviders";
 
 interface DownloadCVButtonProps {
   href: string;
   label: string;
 }
 
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-
-/**
- * Primary "Download CV" call-to-action: one solid button, nothing around it.
- * It lives in a zone that fills the empty space under the stats:
- *  - Mouse: it follows the cursor anywhere in the zone (clamped to it) and
- *    springs home when the cursor leaves.
- *  - Touch: phones have no cursor, so it glides across the zone with scroll.
- * The motion is decorative: under reduce-motion it stays put.
- */
 export default function DownloadCVButton({ href, label }: DownloadCVButtonProps) {
-  const reduceMotion = useReducedMotion();
-  const zoneRef = useRef<HTMLDivElement>(null);
-  const ref = useRef<HTMLAnchorElement>(null);
-
-  // Offset from the badge's home position.
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  // Spring-smoothed so the motion has momentum instead of tracking 1:1.
-  const springX = useSpring(x, { stiffness: 170, damping: 22, mass: 0.5 });
-  const springY = useSpring(y, { stiffness: 170, damping: 22, mass: 0.5 });
-
-  const { scrollYProgress } = useScroll({
-    target: zoneRef,
-    offset: ["start end", "end start"],
-  });
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    const glide = (progress: number) => {
-      const zone = zoneRef.current;
-      const el = ref.current;
-      if (!zone || !el) return;
-      // Offsets from home to each edge of the zone.
-      const toLeft = -el.offsetLeft;
-      const toRight = zone.clientWidth - el.offsetWidth - el.offsetLeft;
-      const rtl = getComputedStyle(zone).direction === "rtl";
-      const [from, to] = rtl ? [toRight, toLeft] : [toLeft, toRight];
-      x.set(from + (to - from) * clamp((progress - 0.2) / 0.5, 0, 1));
-    };
-    glide(scrollYProgress.get());
-    return scrollYProgress.on("change", glide);
-  }, [reduceMotion, scrollYProgress, x]);
-
-  const handleMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse") return;
-    const zone = zoneRef.current;
-    const el = ref.current;
-    if (!zone || !el) return;
-    const rect = zone.getBoundingClientRect();
-    const halfW = el.offsetWidth / 2;
-    const halfH = el.offsetHeight / 2;
-    // offsetLeft/Top ignore the transform, so this measures from home.
-    x.set(clamp(e.clientX - rect.left, halfW, rect.width - halfW) - (el.offsetLeft + halfW));
-    y.set(clamp(e.clientY - rect.top, halfH, rect.height - halfH) - (el.offsetTop + halfH));
-  };
-
-  const reset = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
-    x.set(0);
-    y.set(0);
-  };
-
+  const { lang } = useApp();
+  const ar = lang === "ar";
   return (
-    <div
-      ref={zoneRef}
-      onPointerMove={handleMove}
-      onPointerLeave={reset}
-      className="relative mt-5 flex items-start sm:mt-8 lg:-mb-32 lg:flex-1 lg:pb-32"
-    >
-      <motion.a
-        ref={ref}
-        href={href}
-        download="Obada Hussein - Full Stack Developer CV.pdf"
-        style={reduceMotion ? undefined : { x: springX, y: springY }}
-        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-        className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-accent-gradient px-8 py-4 text-base font-semibold text-night-900 shadow-glow transition-shadow duration-200 hover:shadow-glow-lg"
-      >
-        <FiDownload className="text-lg transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
-        {label}
-      </motion.a>
+    <div className="cv-feature relative mt-7 w-full max-w-[490px] overflow-hidden rounded-[24px] p-4 sm:mt-9 sm:p-6">
+      <div aria-hidden="true" className="cv-orbit pointer-events-none absolute inset-0" />
+      <div className="relative flex items-center gap-4 sm:gap-6">
+        <div className="cv-paper-stack relative h-[102px] w-[76px] shrink-0 sm:h-[118px] sm:w-[88px]" aria-hidden="true" dir="ltr">
+          <div className="cv-paper-back absolute inset-1 rounded-lg" />
+          <div className="cv-paper absolute inset-1 flex flex-col gap-1.5 overflow-hidden rounded-lg p-2.5 sm:p-3">
+            <FiFileText size={19} />
+            <span className="text-[9px] font-black leading-tight">OBADA<br/>HUSSEIN</span>
+            <span className="h-px w-full bg-current opacity-30" />
+            <span className="h-1 w-full rounded-full bg-current opacity-20" />
+            <span className="h-1 w-3/4 rounded-full bg-current opacity-20" />
+            <span className="h-1 w-full rounded-full bg-current opacity-20" />
+            <span className="absolute bottom-1.5 end-1.5 rounded bg-[#20252c] px-1 py-0.5 text-[8px] font-black tracking-wide text-white">PDF</span>
+          </div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-accent-glow rtl:tracking-normal sm:text-xs">
+            <span className="cv-beacon h-2 w-2 shrink-0 rounded-full bg-accent-glow" />
+            {ar ? "السيرة الذاتية" : "RESUME / CV"}
+          </span>
+          <h3 className="mt-2 text-xl font-extrabold leading-tight text-fg sm:text-2xl">{ar ? "تعرّف على خبراتي" : "Get to know my work"}</h3>
+          <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">{ar ? "خبراتي ومهاراتي ومشاريعي في ملف واحد." : "Experience, skills and projects. All in one PDF."}</p>
+        </div>
+      </div>
+      <div className="relative mt-5 flex flex-col gap-2">
+        <a href={href} download="Obada Hussein - Full Stack Developer CV.pdf"
+          className="cv-feature-download group relative isolate flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-base font-extrabold transition-transform hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transform-none">
+          <span aria-hidden="true" className="cv-cta-shine pointer-events-none absolute inset-0 -z-10" />
+          <FiArrowDown className="cv-download-arrow shrink-0" size={22}/>
+          {label}
+        </a>
+        <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-9 items-center justify-center gap-1.5 text-xs font-semibold text-fg/80 transition-colors hover:text-accent-glow focus-visible:outline focus-visible:outline-accent">
+          {ar ? "معاينة السيرة الذاتية" : "Preview CV"} <FiArrowUpRight size={14} className="rtl:-scale-x-100"/>
+        </a>
+      </div>
     </div>
   );
 }

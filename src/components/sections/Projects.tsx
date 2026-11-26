@@ -115,7 +115,7 @@ export default function Projects() {
 }
 
 function ProjectGrid({ items }: { items: RingItem[] }) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
       {items.map(({ project, i }) => {
@@ -144,7 +144,8 @@ function ProjectGrid({ items }: { items: RingItem[] }) {
                 </div>
               )}
               <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
-                {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-fg hover:text-accent-glow">{t.projects.view}<FiArrowUpRight className="text-accent-glow rtl:-scale-x-100" /></a>}
+                <a href={(lang === "en" ? "/en" : "") + "/projects/" + project.slug} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-fg hover:text-accent-glow">{lang === "ar" ? "تفاصيل المشروع" : "Project details"}<FiArrowUpRight className="text-accent-glow rtl:-scale-x-100" /></a>
+                {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="ms-auto inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent-glow hover:text-fg">{lang === "ar" ? "زيارة الموقع" : "Live site"}<FiArrowUpRight className="rtl:-scale-x-100" /></a>}
                 {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex min-h-10 items-center text-muted hover:text-accent-glow"><FiGithub size={17} /></a>}
                 {project.playStoreUrl && <a href={project.playStoreUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-accent-glow"><FaGooglePlay size={14} />Google Play</a>}
               </div>

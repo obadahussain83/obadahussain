@@ -48,6 +48,11 @@ export const focusProject = (title: string) =>
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
+// Keep the visible arc tightly curved even when the collection is large.
+// The off-screen/back half is hidden, so the wrap is seamless.
+const wheelAngle = (angle: number, step: number, compact = false) =>
+  (mod(angle + 180, 360) - 180) * Math.max(1, (compact ? 23 : 26) / step);
+
 export default function ProjectRing({ items }: { items: RingItem[] }) {
   const { t, lang } = useApp();
   const reduceMotion = useReducedMotion();
@@ -60,38 +65,33 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
   // Card width follows the stage: phones keep a compact card, wider
   // screens get a larger one (text sizes step up at md to match).
   const [cardW, setCardW] = useState(300);
+  const [compact, setCompact] = useState(false);
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = entry.contentRect.width;
-      setCardW(
-        Math.round(w >= 720 ? Math.min(460, w * 0.4) : Math.min(320, Math.max(220, w * 0.68)))
-      );
-    });
+    const measure = () => {
+      const w = el.clientWidth;
+      const h = window.innerHeight;
+      const desktop = Math.min(400, w * 0.34, Math.max(320, (h - 250) * 0.72));
+      setCompact(w < 640);
+      setCardW(Math.round(w >= 720 ? desktop : w < 640 ? Math.min(285, Math.max(145, w * 0.48)) : Math.min(320, Math.max(220, w * 0.68))));
+    };
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", measure);
+    measure();
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
   const large = cardW > 320;
-  const cardH = Math.round(cardW * 0.625 + (large ? 250 : 210));
-  // Scale perspective with the card so big rings don't over-distort.
-  const perspective = Math.max(1400, Math.round(cardW * 4.4));
-  // Distance from the centre so neighbouring cards just clear each other.
-  const radius =
-    n >= 3 ? Math.round(cardW / 2 / Math.tan(Math.PI / n) + cardW * 0.18) : Math.round(cardW * 0.6);
-
+  const cardH = Math.round(cardW * 0.625 + (compact ? 216 : large ? 216 : 210));
+  // A smaller radius and stronger perspective make the wheel's depth visible.
+  const perspective = compact ? Math.max(680, Math.round(cardW * 3.6)) : Math.max(1250, Math.round(cardW * 4.1));
+  const radius = Math.round(cardW * (compact ? 1.65 : 2.18));
   const rot = useMotionValue(0);
-  // Push the ring back by its radius so the front card sits on the screen
-  // plane at its true width.
-  const ringTransform = useTransform(
-    rot,
-    (r) => `translateZ(${-radius}px) rotateX(-4deg) rotateY(${r}deg)`
-  );
   const cardEls = useRef<(HTMLElement | null)[]>([]);
 
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const hovered = useRef(false);
   useMotionValueEvent(rot, "change", (r) => {
     const idx = mod(Math.round(-r / step), n);
     setActive((prev) => (prev === idx ? prev : idx));
@@ -99,7 +99,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
 
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const dragging = useRef(false);
-  const lastInteract = useRef(0);
+  const lastInteract = useRef(-Infinity);
   const holdUntil = useRef(0);
   const anim = useRef<ReturnType<typeof animate> | null>(null);
 
@@ -121,7 +121,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
 
   useAnimationFrame((_, delta) => {
     if (!playing || reduceMotion || n < 2 || !inView) return;
-    if (hovered.current || dragging.current || anim.current || pointerOnLink()) return;
+    if (dragging.current || anim.current || pointerOnLink()) return;
     // performance.now(), not the callback's time: that one counts from mount, so
     // it runs behind lastInteract and stretches the pause.
     const now = performance.now();
@@ -184,17 +184,15 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
           if (e.key === "ArrowLeft") rotateBy(1);
           if (e.key === "ArrowRight") rotateBy(-1);
         }}
-        className="relative mx-auto w-full select-none rounded-3xl outline-none [perspective-origin:50%_35%] focus-visible:ring-1 focus-visible:ring-accent/40"
-        style={{ height: cardH + 70, perspective }}
+        className="relative mx-auto w-full select-none rounded-3xl outline-none [perspective-origin:50%_50%] focus-visible:ring-1 focus-visible:ring-accent/40"
+        style={{ height: cardH + (compact ? 32 : 64), perspective }}
         onPointerMove={(e) => {
           if (e.pointerType === "mouse") pointer.current = { x: e.clientX, y: e.clientY };
         }}
-        onPointerEnter={(e) => { if (e.pointerType === "mouse") hovered.current = true; }}
         onPointerLeave={() => {
           pointer.current = null;
-          hovered.current = false;
         }}
-        onFocusCapture={() => { setPlaying(false); }}
+        onFocusCapture={(e) => { if (e.target.matches(":focus-visible")) setPlaying(false); }}
       >
         {/* Soft floor glow under the ring */}
         <div
@@ -203,7 +201,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
         />
 
         <motion.div
-          className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+          className={`absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing ${compact ? "[transform-style:flat]" : "[transform-style:preserve-3d]"}`}
           onPointerDown={() => {
             moved.current = 0;
           }}
@@ -222,7 +220,9 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
             let bestFacing = 0;
             cardEls.current.forEach((el, idx) => {
               if (!el) return;
-              const facing = Math.cos(((idx * step + rot.get()) * Math.PI) / 180);
+              const theta = wheelAngle(idx * step + rot.get(), step, compact);
+              if (Math.abs(theta) >= 90) return;
+              const facing = Math.cos(theta * Math.PI / 180);
               const r = el.getBoundingClientRect();
               const inside =
                 e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
@@ -262,8 +262,8 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
           }}
         >
           <motion.div
-            className="absolute left-1/2 top-6 [transform-style:preserve-3d]"
-            style={{ transform: ringTransform, width: 0, height: cardH }}
+            className={`absolute left-1/2 top-2 sm:top-4 ${compact ? "[transform-style:flat]" : "[transform-style:preserve-3d]"}`}
+            style={{ width: 0, height: cardH }}
           >
             {items.map(({ project, i }, idx) => (
               <RingCard
@@ -278,6 +278,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
                 rot={rot}
                 isActive={idx === active}
                 large={large}
+                compact={compact}
                 cardRef={(el) => {
                   cardEls.current[idx] = el;
                 }}
@@ -294,8 +295,8 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
 
       {/* Controls */}
       {n > 1 && (
-        <div className="mt-6 flex flex-col items-center gap-3">
-          <div className="flex w-full max-w-xl items-center justify-center gap-2 sm:gap-4" dir="ltr">
+        <div className="relative z-10 mt-2 flex flex-col items-center gap-3">
+          <div className="flex w-full max-w-3xl items-center justify-center gap-2 sm:gap-5" dir="ltr">
             <button
               type="button"
               onClick={() => rotateBy(1)}
@@ -304,7 +305,7 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
             >
               <FiChevronLeft size={18} />
             </button>
-            <div className="flex min-w-0 flex-wrap items-center justify-center gap-1 sm:gap-2">
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 sm:gap-2">
               {items.map(({ project, i }, idx) => (
                 <button
                   key={project.title}
@@ -312,11 +313,11 @@ export default function ProjectRing({ items }: { items: RingItem[] }) {
                   onClick={() => snapTo(idx)}
                   aria-label={`${t.projects.ring.goTo}: ${t.projects.items[i]?.title ?? project.title}`}
                   aria-current={idx === active}
-                  className="group flex h-6 min-w-[1rem] items-center justify-center sm:min-w-[1.5rem]"
+                  className="group flex h-7 min-w-0 flex-1 items-center justify-center"
                 >
                   <span
                     className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out ${
-                      idx === active ? "w-6 bg-accent-glow" : "w-1.5 bg-fg/25 group-hover:bg-fg/50"
+                      idx === active ? "w-4 sm:w-6 bg-accent-glow" : "w-1.5 bg-fg/25 group-hover:bg-fg/50"
                     }`}
                   />
                 </button>
@@ -353,6 +354,7 @@ interface RingCardProps {
   rot: MotionValue<number>;
   isActive: boolean;
   large: boolean;
+  compact: boolean;
   cardRef: (el: HTMLElement | null) => void;
   /** Returns true when the click was consumed (brought to front). */
   onSelect: () => boolean;
@@ -369,18 +371,43 @@ function RingCard({
   rot,
   isActive,
   large,
+  compact,
   cardRef,
   onSelect,
 }: RingCardProps) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const tr = t.projects.items[trIndex];
   const angle = idx * step;
 
-  // Fade cards as they turn away from the viewer.
-  const opacity = useTransform(rot, (r) => {
-    const facing = Math.cos(((angle + r) * Math.PI) / 180);
-    return 0.3 + 0.7 * Math.pow(Math.max(facing, 0), 1.4);
+  // Move each card around the same circular path in 3D, tangent to the
+  // wheel. The front card sits at z=0; the side cards recede behind it.
+  const transform = useTransform(rot, (r) => {
+    const degrees = wheelAngle(angle + r, step, compact);
+    const theta = degrees * Math.PI / 180;
+    const depth = 1 - Math.cos(theta);
+    const x = Math.sin(theta) * radius;
+    if (compact) {
+      // Project the wheel onto the screen, then stack cards as solid layers.
+      // A true shared 3D plane can intersect neighbouring cards on narrow screens.
+      const scale = Math.pow(Math.max(0, Math.cos(theta)), 1.8) * 0.72 + 0.28;
+      const mobileX = Math.sin(theta) * width * 1.25;
+      const mobileY = -depth * width * 0.38;
+      return `translate3d(${mobileX}px, ${mobileY}px, 0) scale(${scale}) perspective(700px) rotateY(${degrees * 0.46}deg)`;
+    }
+    const z = -depth * radius;
+    const y = -depth * (compact ? width * 0.13 : Math.min(10, width * 0.025));
+    return `translate3d(${x}px, ${y}px, ${z}px) rotateY(${degrees}deg)`;
   });
+  const opacity = useTransform(rot, (r) => {
+    const a = Math.abs(wheelAngle(angle + r, step, compact));
+    if (a >= 90) return 0;
+    if (compact) return 1;
+    return Math.min(1, (90 - a) / 15) * (compact ? 0.78 + 0.22 * Math.cos(a * Math.PI / 180) : 0.84 + 0.16 * Math.cos(a * Math.PI / 180));
+  });
+  const stacking = useTransform(rot, (r) => compact ? Math.round(10000 - Math.abs(wheelAngle(angle + r, step, compact)) * 100) : 0);
+  const visibility = useTransform(rot, (r) =>
+    Math.abs(wheelAngle(angle + r, step, compact)) >= 90 ? "hidden" : "visible"
+  );
 
   return (
     <motion.article
@@ -392,15 +419,18 @@ function RingCard({
         }
       }}
       aria-hidden={!isActive}
-      className={`surface group absolute top-0 flex flex-col overflow-hidden rounded-2xl border bg-card/[0.02] [backface-visibility:hidden] transition-[border-color,box-shadow] duration-300 ${
+      className={`surface group absolute top-0 flex flex-col overflow-hidden rounded-2xl border bg-night-800 [backface-visibility:hidden] transition-[border-color,box-shadow] duration-300 ${
         isActive ? "border-accent/40 shadow-glow-sm" : "border-card/10 cursor-pointer"
       }`}
       style={{
         width,
         height,
         left: -width / 2,
-        transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+        transform,
         opacity,
+        visibility,
+        zIndex: compact ? stacking : undefined,
+        ...(compact ? { backgroundColor: "rgb(var(--bg))" } : {}),
       }}
     >
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden">
@@ -442,13 +472,13 @@ function RingCard({
         )}
       </div>
 
-      <div className={`flex min-h-0 flex-1 flex-col ${large ? "p-7" : "p-5"}`}>
-        <h3 className={`line-clamp-1 font-bold text-fg ${large ? "text-2xl" : "text-lg"}`}>{tr?.title ?? project.title}</h3>
-        <p className={`line-clamp-2 leading-relaxed text-muted ${large ? "mt-2.5 text-base" : "mt-1.5 text-sm"}`}>
+      <div className={`flex min-h-0 flex-1 flex-col ${compact ? "p-2.5" : large ? "p-5" : "p-4"}`}>
+        <h3 className={`font-bold leading-tight text-fg ${compact ? "line-clamp-2 text-sm" : large ? "line-clamp-1 text-2xl" : "line-clamp-1 text-lg"}`}>{tr?.title ?? project.title}</h3>
+        <p className={`leading-relaxed text-muted ${compact ? "mt-2 line-clamp-2 text-xs" : large ? "mt-2.5 line-clamp-2 text-base" : "mt-1.5 line-clamp-2 text-sm"}`}>
           {tr?.description ?? project.description}
         </p>
 
-        <div className={`flex flex-wrap gap-1.5 overflow-hidden ${project.technologies.length === 0 ? "hidden" : large ? "mt-4 max-h-7" : "mt-3 max-h-6"}`}>
+        <div className={`flex flex-wrap gap-1.5 overflow-hidden ${project.technologies.length === 0 ? "hidden" : large ? "mt-3 max-h-7" : "mt-2 max-h-6"}`}>
           {project.technologies.map((tech) => (
             <span
               key={tech}
@@ -459,18 +489,22 @@ function RingCard({
           ))}
         </div>
 
-        <div className="mt-auto flex items-center gap-3 pt-3">
+        <div className={`mt-auto flex flex-wrap items-center gap-y-1 pt-2 ${compact ? "gap-x-1" : "gap-x-3"}`}>
+          <a
+            href={(lang === "en" ? "/en" : "") + "/projects/" + project.slug}
+            tabIndex={isActive ? 0 : -1}
+            draggable={false}
+            className="group/link inline-flex min-h-9 items-center gap-1 text-xs font-semibold sm:text-sm text-fg transition-colors hover:text-accent-glow"
+          >
+            {lang === "ar" ? (compact ? "التفاصيل" : "تفاصيل المشروع") : (compact ? "Details" : "Project details")}
+            <FiArrowUpRight className="text-accent-glow transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 rtl:-scale-x-100" />
+          </a>
           {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              tabIndex={isActive ? 0 : -1}
-              draggable={false}
-              className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-fg transition-colors hover:text-accent-glow"
-            >
-              {t.projects.view}
-              <FiArrowUpRight className="text-accent-glow transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 rtl:-scale-x-100" />
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer"
+              tabIndex={isActive ? 0 : -1} draggable={false}
+              aria-label={lang === "ar" ? "زيارة الموقع مباشرة" : "Visit live site"}
+              className="ms-auto inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-accent-glow hover:text-fg sm:text-sm">
+              <FiGlobe size={compact ? 12 : 15} />{lang === "ar" ? (compact ? "الموقع" : "زيارة الموقع") : "Live site"}
             </a>
           )}
           {project.githubUrl && (
@@ -494,7 +528,7 @@ function RingCard({
               tabIndex={isActive ? 0 : -1}
               draggable={false}
               aria-label={`${project.title} on Google Play`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-card/10 px-3 text-xs font-semibold text-fg/80 transition-colors hover:border-accent/50 hover:text-fg"
+              className="inline-flex h-8 items-center gap-1 rounded-full border border-card/10 px-2 text-[11px] font-semibold text-fg/80 transition-colors hover:border-accent/50 hover:text-fg"
             >
               <FaGooglePlay size={14} />
               Google Play
