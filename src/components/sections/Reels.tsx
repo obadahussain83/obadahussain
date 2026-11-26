@@ -106,7 +106,7 @@ export default function Reels() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={active} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                 <div className="mb-3 flex items-center justify-center gap-2 font-mono text-xs font-semibold tracking-widest text-accent-glow lg:justify-start" dir="ltr">
-                  <span className="h-px w-7 bg-accent" /> REEL {String(active + 1).padStart(2, "0")} / {String(reels.length).padStart(2, "0")}
+                  REEL {String(active + 1).padStart(2, "0")} / {String(reels.length).padStart(2, "0")}
                 </div>
                 <h3 className="text-2xl font-bold leading-tight text-fg sm:text-3xl lg:text-4xl">{title}</h3>
                 {info && <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted sm:text-base lg:mx-0">{ar ? info.ar : info.en}</p>}

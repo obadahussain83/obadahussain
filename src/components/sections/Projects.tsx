@@ -127,7 +127,7 @@ function ProjectGrid({ items }: { items: RingItem[] }) {
             <div className="relative aspect-[16/10] overflow-hidden bg-night-800">
               {project.image ? (
                 <Image src={project.image} alt={title} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                  className={project.image === "/projects/gssp.jpg" ? "object-contain" : "object-cover object-top"} />
+                  className="object-cover object-top" />
               ) : (
                 <div className="grid h-full place-items-center px-5 text-center font-semibold text-fg">{title}</div>
               )}

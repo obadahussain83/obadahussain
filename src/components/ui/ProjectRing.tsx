@@ -442,7 +442,7 @@ function RingCard({
               fill
               draggable={false}
               sizes={large ? "460px" : "320px"}
-              className={project.image === "/projects/gssp.jpg" ? "object-contain bg-night-800" : "object-cover object-top"}
+              className="object-cover object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-night-900/70 via-night-900/10 to-transparent" />
           </>
