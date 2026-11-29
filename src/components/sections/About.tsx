@@ -25,7 +25,7 @@ export default function About() {
           <PixelPortrait label={`${t.hero.firstName} ${t.hero.lastName}`} />
         </div>
 
-        {/* Stretches so the CV button's zone fills the rest of the column */}
+        {/* Introduction beside the portrait */}
         <div className="lg:flex lg:flex-col lg:pt-[12svh]">
           <Reveal className="text-start">
             <span className="mb-2 block text-xs sm:mb-4 font-semibold uppercase tracking-[0.25em] text-accent-glow">
@@ -45,8 +45,10 @@ export default function About() {
             </div>
           </Reveal>
 
-          <DownloadCVButton href={site.cvUrl} label={t.about.download} />
         </div>
+      </div>
+      <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
+        <DownloadCVButton href={site.cvUrl} label={t.about.download} />
       </div>
     </section>
   );

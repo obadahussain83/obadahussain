@@ -51,9 +51,6 @@ export default function Projects() {
       <div className="container-px">
         {/* Heading (start-aligned) */}
         <Reveal className="mb-5 max-w-2xl text-start sm:mb-10">
-          <span className="mb-2 flex items-center sm:mb-4 gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-accent-glow">
-            {t.projects.eyebrow}
-          </span>
           <h2 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl md:text-5xl">
             {t.projects.title}
           </h2>

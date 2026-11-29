@@ -80,6 +80,22 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
     let introStart = 0;
     let introDone = false;
     let disposed = false;
+    let failed = false;
+    let watchdog = 0;
+    let lastFrame = 0;
+
+    // Fail open: the real portrait must never depend on the canvas finishing.
+    const restore = () => {
+      failed = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      window.clearInterval(watchdog);
+      window.clearTimeout(clearTimer);
+      photo.classList.remove("hero-photo-pending");
+      photo.style.transition = "none";
+      photo.style.opacity = "1";
+      canvas.style.visibility = "hidden";
+    };
 
     const readGold = () => {
       const channels = getComputedStyle(document.documentElement)
@@ -100,6 +116,7 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = Math.round(canvas.clientWidth * dpr);
       const H = Math.round(canvas.clientHeight * dpr);
+      if (!W || !H) return false;
       canvas.width = W;
       canvas.height = H;
 
@@ -155,7 +172,7 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
           });
         }
       }
-      return true;
+      return cells.length > 0;
     };
 
     const draw = (progress: number) => {
@@ -171,7 +188,7 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
           ctx.drawImage(sharp, cell.x, cell.y, cellSize, cellSize, cell.x, cell.y, cellSize, cellSize);
         } else if (local < 0) {
           ctx.globalAlpha = cell.a;
-          ctx.fillStyle = `rgb(${cell.r} ${cell.g} ${cell.b})`;
+          ctx.fillStyle = `rgb(${cell.r}, ${cell.g}, ${cell.b})`;
           ctx.fillRect(cell.x, cell.y, cellSize, cellSize);
           ctx.globalAlpha = 1;
         } else if (local < SPREAD) {
@@ -180,9 +197,9 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
           const size = cellSize * (1 - 0.55 * p);
           const wobble = Math.sin(cell.phase + p * 5) * cellSize * 1.2 * p;
           ctx.globalAlpha = cell.a * (1 - p) ** 1.3;
-          ctx.fillStyle = `rgb(${Math.round(cell.r + (gold[0] - cell.r) * glow)} ${Math.round(
+          ctx.fillStyle = `rgb(${Math.round(cell.r + (gold[0] - cell.r) * glow)}, ${Math.round(
             cell.g + (gold[1] - cell.g) * glow
-          )} ${Math.round(cell.b + (gold[2] - cell.b) * glow)})`;
+          )}, ${Math.round(cell.b + (gold[2] - cell.b) * glow)})`;
           ctx.fillRect(
             cell.x + cell.drift * p + wobble,
             cell.y - cell.rise * p ** 1.6,
@@ -196,8 +213,8 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
       // Same soft bottom edge the CSS mask gives the real photo.
       ctx.globalCompositeOperation = "destination-in";
       const fade = ctx.createLinearGradient(0, photoBottom, 0, photoBottom - photoHeight * FADE_HEIGHT);
-      fade.addColorStop(0, "rgb(0 0 0 / 0)");
-      fade.addColorStop(1, "rgb(0 0 0 / 1)");
+      fade.addColorStop(0, "rgba(0, 0, 0, 0)");
+      fade.addColorStop(1, "rgba(0, 0, 0, 1)");
       ctx.fillStyle = fade;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     };
@@ -221,7 +238,8 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
 
     const tick = (now: number) => {
       raf = 0;
-      if (disposed) return;
+      if (disposed || failed) return;
+      lastFrame = performance.now();
       const target = scrollTarget();
       let settled: boolean;
 
@@ -236,25 +254,33 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
         if (settled) current = target;
       }
 
-      if (current > 0) {
-        hidePhoto();
-        draw(current);
-      } else {
-        draw(0);
-        showPhoto();
+      try {
+        if (current > 0) {
+          draw(current);
+          hidePhoto();
+        } else {
+          draw(0);
+          showPhoto();
+        }
+      } catch {
+        restore();
+        return;
       }
       if (!settled) raf = requestAnimationFrame(tick);
     };
 
     const kick = () => {
-      if (!raf && !disposed && sharp) raf = requestAnimationFrame(tick);
+      if (!raf && !disposed && !failed && sharp) {
+        lastFrame = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
     };
 
     const start = () => {
-      if (disposed || !build()) {
-        photo.classList.remove("hero-photo-pending");
-        return;
-      }
+      if (disposed || failed) return;
+      try {
+        if (!build()) { restore(); return; }
+      } catch { restore(); return; }
       readGold();
       const now = performance.now();
       if (now > INTRO_DEADLINE) {
@@ -263,13 +289,25 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
       } else {
         introStart = now;
       }
-      photo.classList.remove("hero-photo-pending");
-      if (current > 0) hidePhoto();
-      else photo.style.opacity = "1";
-      kick();
+      try {
+        draw(current);
+        canvas.style.visibility = "visible";
+        photo.classList.remove("hero-photo-pending");
+        if (current > 0) hidePhoto();
+        else photo.style.opacity = "1";
+        kick();
+        watchdog = window.setInterval(() => {
+          if ((raf && performance.now() - lastFrame > 900) || (!introDone && performance.now() - introStart > INTRO_MS + INTRO_DELAY + 1200)) restore();
+        }, 300);
+      } catch { restore(); }
     };
 
-    const fail = () => photo.classList.remove("hero-photo-pending");
+    const fail = () => restore();
+    const onVisibility = () => {
+      if (document.hidden && !introDone) restore();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    canvas.addEventListener("contextlost", fail);
 
     if (img.complete && img.naturalWidth) start();
     else if (img.complete) fail();
@@ -284,12 +322,13 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
     });
 
     const resize = new ResizeObserver(() => {
-      if (!sharp) return;
+      if (!sharp || failed || disposed) return;
       if (Math.abs(host.offsetWidth - boxW) < 2 && Math.abs(host.offsetHeight - boxH) < 2) return;
-      if (build()) {
+      try {
+        if (!build()) { restore(); return; }
         draw(current);
         kick();
-      }
+      } catch { restore(); }
     });
     resize.observe(host);
 
@@ -297,6 +336,12 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
       disposed = true;
       cancelAnimationFrame(raf);
       window.clearTimeout(clearTimer);
+      window.clearInterval(watchdog);
+      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("contextlost", fail);
+      photo.style.opacity = "1";
+      photo.style.transition = "";
+      canvas.style.visibility = "hidden";
       img.removeEventListener("load", start);
       img.removeEventListener("error", fail);
       stopScroll();

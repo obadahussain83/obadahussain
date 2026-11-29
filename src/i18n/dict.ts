@@ -164,7 +164,7 @@ export const dict = {
       eyebrow: "Expertise",
       title: "Ask My AI",
       description:
-        "Get to know my work through an interactive conversation with my portfolio assistant.",
+        "Ask about my work, explore ideas, or simply have a conversation with my digital assistant.",
       proof: "See a real example",
       items: [
         {
@@ -426,7 +426,7 @@ export const dict = {
     services: {
       eyebrow: "الخبرات",
       title: "اسأل مساعدي الذكي",
-      description: "تعرّف على خبراتي ومشاريعي ومهاراتي من خلال محادثة تفاعلية مع مساعدي الرقمي.",
+      description: "اكتشف مشاريعي وخبراتي، أو شارك أفكارك وابدأ محادثة مع مساعدي الرقمي.",
       proof: "شاهد مثالًا حقيقيًا",
       items: [
         {
