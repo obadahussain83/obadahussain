@@ -72,7 +72,7 @@ export default function PortraitDissolve({ imgRef, photoRef, scroll, x }: Props)
     let photoHeight = 0;
     let boxW = 0;
     let boxH = 0;
-    let gold = [252, 211, 77];
+    let gold = [210, 219, 232];
 
     let raf = 0;
     let clearTimer = 0;

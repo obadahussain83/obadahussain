@@ -3,10 +3,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono, Playfair_Display, Cairo, Lalezar, Aref_Ruqaa } from "next/font/google";
 import "../globals.css";
 import AppProviders from "@/context/AppProviders";
+import SpaceBackground from "@/components/ui/SpaceBackground";
+import SpaceMotion from "@/components/ui/SpaceMotion";
 import { site } from "@/data/site";
 
 // Theme and palette hydrate before paint; language is determined by the URL.
-const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');var p=localStorage.getItem('palette');e.setAttribute('data-palette',['silver','gold','blue','purple','emerald','lime'].indexOf(p)>=0?p:'gold');}catch(x){}})();`;
+const noFlashScript = `(function(){var e=document.documentElement;try{if('scrollRestoration' in history&&!location.hash){history.scrollRestoration='manual';window.scrollTo(0,0);}}catch(x){}try{e.setAttribute('data-theme',localStorage.getItem('theme')==='light'?'light':'dark');e.setAttribute('data-palette','silver');}catch(x){}})();`;
 
 const LANGS = ["ar", "en"] as const;
 type Lang = (typeof LANGS)[number];
@@ -76,6 +78,7 @@ export function generateMetadata({ params }: { params: { lang: Lang } }): Metada
     description,
     authors: [{ name: "Obada Hussein", url: siteUrl }],
     creator: "Obada Hussein",
+    keywords: ar ? ["عبادة حسين", "عباده حسين", "مطوّر برمجيات فلسطين", "تطوير المواقع", "Full Stack Developer", "Laravel", "Next.js"] : ["Obada Hussein", "Full Stack Developer Palestine", "Laravel developer", "Next.js developer", "Web applications", "Portfolio"],
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     alternates: { canonical: ar ? "/" : "/en", languages: { ar: "/", en: "/en", "x-default": "/" } },
     openGraph: { type: "website", locale: ar ? "ar_PS" : "en_US", alternateLocale: ar ? ["en_US"] : ["ar_PS"], url: ar ? siteUrl : siteUrl + "/en", title, description, siteName: "Obada Hussein | عبادة حسين" },
@@ -85,7 +88,7 @@ export function generateMetadata({ params }: { params: { lang: Lang } }): Metada
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f8f9fb",
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#000000" }, { media: "(prefers-color-scheme: light)", color: "#fafafa" }],
   width: "device-width",
   initialScale: 1,
 };
@@ -102,8 +105,8 @@ export default function RootLayout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      data-theme="light"
-      data-palette="gold"
+      data-theme="dark"
+      data-palette="silver"
       suppressHydrationWarning
       className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} ${cairo.variable} ${lalezar.variable} ${arefRuqaa.variable}`}
     >
@@ -111,7 +114,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
       </head>
       <body className="font-sans antialiased">
-        <AppProviders initialLang={lang}>{children}</AppProviders>
+        <AppProviders initialLang={lang}><SpaceBackground /><SpaceMotion />{children}</AppProviders>
         <Analytics />
       </body>
     </html>

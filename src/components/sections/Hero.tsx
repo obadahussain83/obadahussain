@@ -9,7 +9,6 @@ import Button from "@/components/ui/Button";
 import { usePointerParallax } from "@/components/ui/HeroExtras";
 import PortraitDissolve from "@/components/ui/PortraitDissolve";
 import { useApp } from "@/context/AppProviders";
-import PaletteStrip from "@/components/ui/PaletteStrip";
 
 const scrollTo = (href: string) => {
   const el = document.querySelector(href);
@@ -68,10 +67,6 @@ export default function Hero() {
       id="home"
       className="hero-stage relative flex min-h-[100svh] flex-col overflow-hidden pt-20 sm:pt-24"
     >
-      <div className="absolute inset-x-0 top-[4.5rem] z-40 flex justify-center px-4 sm:top-[5.25rem]">
-        <PaletteStrip />
-      </div>
-
       {/* Background: soft light behind the portrait */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="hero-stage-glow absolute left-1/2 top-[38%] h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" />
@@ -134,6 +129,10 @@ export default function Hero() {
       {/* Intro copy + actions, bottom-start corner */}
       <div className="container-px relative z-30 mt-auto pb-20 sm:pb-28">
         <div className="mx-auto max-w-sm text-center lg:mx-0 lg:text-start">
+          <a href="#contact" className="hero-in-up mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-black/65 px-3 py-1.5 text-xs font-medium text-emerald-300" style={delay(0.75)}>
+            <span className="relative flex h-2 w-2"><span className="absolute h-full w-full rounded-full bg-emerald-400/60 motion-safe:animate-ping"/><span className="relative h-2 w-2 rounded-full bg-emerald-400"/></span>
+            {t.contact.status}
+          </a>
           <p
             className="hero-in-up hero-copy-over text-lg font-bold uppercase leading-tight tracking-wide text-fg sm:text-2xl"
             style={delay(0.8)}

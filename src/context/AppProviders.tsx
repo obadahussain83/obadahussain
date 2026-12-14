@@ -13,7 +13,7 @@ import { dict, type Lang } from "@/i18n/dict";
 type Theme = "dark" | "light";
 export const PALETTES = ["silver", "gold", "blue", "purple", "emerald", "lime"] as const;
 export type Palette = (typeof PALETTES)[number];
-export const DEFAULT_PALETTE: Palette = "gold";
+export const DEFAULT_PALETTE: Palette = "silver";
 
 interface AppContextValue {
   lang: Lang;
@@ -42,7 +42,7 @@ export default function AppProviders({
   initialLang: Lang;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   const [palette, updatePalette] = useState<Palette>(DEFAULT_PALETTE);
 
   // Hydrate from the values the inline script already applied to <html>.

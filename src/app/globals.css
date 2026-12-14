@@ -407,12 +407,12 @@ html[lang="ar"] {
   --muted: 168 162 158;
   --faint: 120 113 108;
   --card: 255 255 255;
-  --accent: 201 151 58;
-  --accent-soft: 232 200 119;
-  --accent-deep: 154 116 40;
-  --accent-glow: 232 200 119;
+  --accent: 170 178 190;
+  --accent-soft: 222 228 236;
+  --accent-deep: 117 128 144;
+  --accent-glow: 222 228 236;
   /* Metallic gold, not flat amber */
-  --foil: linear-gradient(105deg, #9a7428 0%, #e8c877 30%, #fff3cf 50%, #e0b457 68%, #9a7428 100%);
+  --foil: linear-gradient(105deg, #778395 0%, #dce2ec 30%, #f6f8fc 50%, #bec8d6 68%, #778395 100%);
   background-color: #0a0a0b;
   color: rgb(var(--fg));
 }
@@ -433,14 +433,14 @@ html[lang="ar"] {
 .contact-hint { animation: contact-hint 2.2s ease-in-out infinite; }
 @keyframes contact-hint { 50% { transform: translateY(7px); } }
 .contact-ring-of-light {
-  border: 2px solid #fff3cf;
-  box-shadow: 0 0 60px 12px rgb(232 200 119 / 0.6), inset 0 0 60px 12px rgb(232 200 119 / 0.45);
+  border: 2px solid #f6f8fc;
+  box-shadow: 0 0 60px 12px rgb(222 228 236 / 0.6), inset 0 0 60px 12px rgb(222 228 236 / 0.45);
 }
 /* Mostly opaque: the molten gold only glows through at the edges of the eye */
 .contact-panel {
   background:
-    radial-gradient(480px circle at var(--gx, 30%) var(--gy, 10%), rgb(232 200 119 / 0.09), transparent 70%),
-    rgb(10 9 7 / 0.86);
+    radial-gradient(480px circle at var(--gx, 30%) var(--gy, 10%), rgb(222 228 236 / 0.09), transparent 70%),
+    rgb(10 11 14 / 0.86);
 }
 
 .contact-foil {
@@ -484,7 +484,7 @@ html[lang="ar"] {
 .group:hover > a > .contact-ring {
   color: #0a0a0b;
   border-color: transparent;
-  background-color: #e8c877;
+  background-color: #dce2ec;
 }
 .contact-value {
   display: block;
@@ -512,15 +512,15 @@ html[lang="ar"] {
 }
 .contact-frame {
   background: conic-gradient(from var(--portal-angle),
-    rgb(232 200 119 / 0.12) 0deg,
-    #fff3cf 45deg,
-    #c9973a 95deg,
-    rgb(232 200 119 / 0.12) 150deg,
-    rgb(232 200 119 / 0.12) 230deg,
-    #9a7428 280deg,
-    rgb(232 200 119 / 0.12) 330deg);
+    rgb(222 228 236 / 0.12) 0deg,
+    #f6f8fc 45deg,
+    #aab2be 95deg,
+    rgb(222 228 236 / 0.12) 150deg,
+    rgb(222 228 236 / 0.12) 230deg,
+    #778395 280deg,
+    rgb(222 228 236 / 0.12) 330deg);
   animation: portal-spin 10s linear infinite;
-  box-shadow: 0 50px 110px -50px rgb(201 151 58 / 0.5);
+  box-shadow: 0 50px 110px -50px rgb(170 178 190 / 0.5);
 }
 @keyframes portal-spin { to { --portal-angle: 360deg; } }
 .contact-frame:not([data-play="true"]) { animation-play-state: paused; }
@@ -564,8 +564,8 @@ html[lang="ar"] {
   height: 0.75rem;
   margin-left: -0.375rem;
   border-radius: 9999px;
-  background: #fff3cf;
-  box-shadow: 0 0 18px 5px rgb(232 200 119 / 0.75);
+  background: #f6f8fc;
+  box-shadow: 0 0 18px 5px rgb(222 228 236 / 0.75);
 }
 /* The one question on screen, set large */
 .contact-prompt {
@@ -606,8 +606,8 @@ html[lang="ar"] {
   animation: contact-sheen 3s ease-in-out infinite alternate, contact-ready 2.4s ease-in-out infinite;
 }
 @keyframes contact-ready {
-  0%, 100% { box-shadow: 0 10px 30px -12px rgb(232 200 119 / 0.45); }
-  50% { box-shadow: 0 14px 50px -8px rgb(232 200 119 / 0.8); }
+  0%, 100% { box-shadow: 0 10px 30px -12px rgb(222 228 236 / 0.45); }
+  50% { box-shadow: 0 14px 50px -8px rgb(222 228 236 / 0.8); }
 }
 /* Light sweep across the send button on hover */
 .contact-send::after {
@@ -626,13 +626,13 @@ html[lang="ar"] {
 }
 
 .contact-stage ::selection {
-  background: #e8c877;
+  background: #dce2ec;
   color: #0a0a0b;
 }
 /* Keep the browser's autofill tint off the dark card */
 .contact-stage input:-webkit-autofill {
   -webkit-text-fill-color: #fafaf9;
-  box-shadow: inset 0 0 0 100px #0f0e0c;
+  box-shadow: inset 0 0 0 100px #101114;
   transition: background-color 9999s;
 }
 
@@ -1121,3 +1121,48 @@ html[lang="ar"] {
 @container (max-width: 300px) {
   .cv-terminal-buttons { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Full-viewport animated starfield, independent of the interface. */
+html[data-theme="dark"] body {
+  background-color: #000;
+  background-image: none;
+}
+html[data-theme="light"] body {
+  background-color: #fafafa;
+  background-image: none;
+}
+body {
+  isolation: isolate;
+}
+.space-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -100;
+  pointer-events: none;
+}
+.hero-stage-glow,
+.hero-stage-fade {
+  background: none;
+}
+
+/* Progressive, lightweight space motion; content remains visible without JS. */
+.space-pointer-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -90;
+  pointer-events: none;
+  background: radial-gradient(240px circle at var(--space-x, 50%) var(--space-y, 46%), rgb(180 190 210 / .045), transparent 78%);
+}
+html[data-theme="light"] .space-pointer-glow { display: none; }
+.space-pending.space-arrived { animation: space-arrive .68s cubic-bezier(.2,.75,.2,1) both; }
+#projects .space-pending.space-arrived { animation-name: space-project-arrive; }
+@keyframes space-arrive { from { opacity: .25; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes space-project-arrive { from { opacity: .25; transform: perspective(900px) translateZ(-85px) translateY(25px); } to { opacity: 1; transform: none; } }
+.space-404-orbit { position: relative; }
+.space-404-satellite { animation: space-404-orbit 7s linear infinite; }
+@keyframes space-404-orbit { from { transform: rotate(0deg) translateX(39px); } to { transform: rotate(360deg) translateX(39px); } }
+@media (pointer: coarse), (prefers-reduced-motion: reduce) { .space-pointer-glow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .space-pending.space-arrived, .space-404-satellite { animation: none; } }

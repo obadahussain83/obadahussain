@@ -28,7 +28,12 @@ export default function NotFound() {
         <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/15 blur-[150px]" />
       </div>
 
-      <div className="text-center">
+      <div className="relative text-center">
+        <div aria-hidden="true" className="space-404-orbit mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full border border-fg/20">
+          <span className="h-12 w-12 rounded-full border border-fg/25 bg-card/10"/>
+          <span className="space-404-satellite absolute h-2 w-2 rounded-full bg-fg"/>
+        </div>
+        <p className="mb-3 font-mono text-xs tracking-[.3em] text-muted">SIGNAL LOST · 404</p>
         <p className="bg-accent-gradient bg-clip-text font-serif text-8xl font-bold leading-none text-transparent sm:text-9xl">
           404
         </p>
@@ -38,7 +43,7 @@ export default function NotFound() {
         </p>
 
         <Link
-          href="/"
+          href={lang === "en" ? "/en" : "/"}
           className="group mt-8 inline-flex items-center gap-2 rounded-full bg-accent-gradient px-7 py-3.5 text-sm font-semibold text-night-900 shadow-glow transition-transform duration-200 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] active:scale-[0.97]"
         >
           <FiArrowLeft className="transition-transform duration-200 group-hover:-translate-x-0.5 rtl:rotate-180" />

@@ -27,7 +27,7 @@ export default function Image() {
           padding: "0 90px",
           backgroundColor: "#0a0a0b",
           backgroundImage:
-            "radial-gradient(600px circle at 1000px 120px, rgba(217,119,6,0.35), transparent 55%), radial-gradient(500px circle at 120px 560px, rgba(245,158,11,0.28), transparent 55%)",
+            "radial-gradient(600px circle at 1000px 120px, rgba(118,129,145,0.18), transparent 55%), radial-gradient(500px circle at 120px 560px, rgba(168,177,190,0.10), transparent 55%)",
           fontFamily: "sans-serif",
         }}
       >
@@ -47,7 +47,7 @@ export default function Image() {
             fontSize: 56,
             fontWeight: 700,
             color: "transparent",
-            backgroundImage: "linear-gradient(90deg, #f59e0b, #fcd34d)",
+            backgroundImage: "linear-gradient(90deg, #a8b1be, #e7ebf2)",
             backgroundClip: "text",
             WebkitBackgroundClip: "text",
           }}
