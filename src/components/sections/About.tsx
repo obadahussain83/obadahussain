@@ -7,7 +7,7 @@ import { projects } from "@/data/projects";
 import { techCount } from "@/data/stats";
 import Reveal from "@/components/ui/Reveal";
 import DownloadCVButton from "@/components/ui/DownloadCVButton";
-import PixelPortrait from "@/components/ui/PixelPortrait";
+import CosmicPortrait from "@/components/ui/CosmicPortrait";
 import { useApp } from "@/context/AppProviders";
 
 /**
@@ -22,7 +22,7 @@ export default function About() {
     <section id="about" className="relative overflow-hidden py-12 sm:py-28">
       <div className="container-px grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-2 lg:gap-16">
         <div className="h-[clamp(200px,38svh,340px)] sm:h-[62svh] lg:h-[84svh] lg:max-h-[780px]">
-          <PixelPortrait label={`${t.hero.firstName} ${t.hero.lastName}`} />
+          <CosmicPortrait label={`${t.hero.firstName} ${t.hero.lastName}`} />
         </div>
 
         {/* Introduction beside the portrait */}

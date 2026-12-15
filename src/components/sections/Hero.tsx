@@ -111,7 +111,7 @@ export default function Hero() {
           from pixels on load and vaporises it on scroll. */}
       <div className="hero-stage-photo-box pointer-events-none absolute bottom-0 z-10">
         <motion.div style={{ x: photoX }} className="h-full w-full">
-          <div ref={portraitBoxRef} className="hero-photo-pending relative h-full w-full">
+          <div ref={portraitBoxRef} className="relative h-full w-full">
             <Image
               ref={portraitRef}
               src="/profile-cutout.png"
